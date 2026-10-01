@@ -1,0 +1,77 @@
+import { useState } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import { Menu } from "lucide-react";
+import SidebarKontraktor from "../../components/kontraktor/SidebarKontraktor";
+import HeaderKontraktor from "../../components/kontraktor/HeaderKontraktor";
+import FooterKontraktor from "../../components/kontraktor/FooterKontraktor";
+const pageMeta = {
+  "/": {
+    title: "Selamat Datang, PT Maju Sejahtera",
+    subtitle:
+      "Pantau status kelayakan dan riwayat pengajuan kualifikasi CSMS Anda",
+  },
+  "/pengajuan-csms": {
+    title: "Pengajuan CSMS",
+    subtitle: "Buat dan kelola pengajuan kualifikasi CSMS Anda",
+  },
+  "/unggah-dokumen": {
+    title: "Unggah Dokumen CSMS",
+    subtitle:
+      "Lengkapi persyaratan dokumen Kesehatan, Keselamatan Kerja, dan Lindung Lingkungan",
+  },
+  "/status-pengajuan": {
+    title: "Status Pengajuan CSMS",
+    subtitle: "Pantau perkembangan status pengajuan CSMS Anda secara real-time",
+  },
+  "/hasil-penilaian": {
+    title: "Hasil Penilaian CSMS",
+    subtitle:
+      "Lihat hasil penilaian AI dan auditor lapangan untuk pengajuan Anda",
+  },
+  "/notifikasi": {
+    title: "Pusat Notifikasi & Pesan",
+    subtitle:
+      "Kelola seluruh pembaruan sistem kualifikasi, status verifikasi berkas, dan pengumuman resmi",
+  },
+  "/profil": {
+    title: "Profil Kontraktor",
+    subtitle: "Kelola informasi perusahaan dan pengaturan akun Anda",
+  },
+};
+export default function LayoutKontraktor() {
+  const location = useLocation();
+  const meta = pageMeta[location.pathname] || pageMeta["/"];
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const sidebarWidth = collapsed ? "lg:ml-16" : "lg:ml-52";
+  return (
+    <div className="flex min-h-screen bg-slate-50">
+      <SidebarKontraktor
+        collapsed={collapsed}
+        onToggle={() => setCollapsed((c) => !c)}
+        mobileOpen={mobileOpen}
+        onMobileClose={() => setMobileOpen(false)}
+      />
+      <div
+        className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ${sidebarWidth}`}
+      >
+        <div className="lg:hidden h-14 bg-white border-b border-slate-200 flex items-center px-4 gap-3 sticky top-0 z-10">
+          <button
+            onClick={() => setMobileOpen(true)}
+            className="p-2 rounded-lg hover:bg-slate-100 transition-colors"
+          >
+            <Menu className="w-5 h-5 text-slate-600" />
+          </button>
+          <span className="text-sm font-bold text-slate-800 truncate">
+            {meta.title}
+          </span>
+        </div>
+        <div className="hidden lg:block">
+          <HeaderKontraktor title={meta.title} subtitle={meta.subtitle} />
+        </div>
+        <Outlet />
+        <FooterKontraktor />
+      </div>
+    </div>
+  );
+}
