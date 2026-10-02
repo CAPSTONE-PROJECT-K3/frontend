@@ -5,7 +5,9 @@ import {
   XCircle,
   CheckCircle2,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { getContractorDashboard } from "../../services/dashboardService";
 const statCards = [
   {
     label: "TOTAL PENGAJUAN",
@@ -123,10 +125,36 @@ const riwayatData = [
 ];
 export default function DashboardKontraktor() {
   const navigate = useNavigate();
+  const [dashboard, setDashboard] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    getContractorDashboard()
+      .then((data) => isMounted && setDashboard(data))
+      .catch(() => {
+        if (isMounted) setError("Data terbaru belum dapat dimuat.");
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const summary = dashboard?.summary;
+  const documents = dashboard?.documents || dokumenList;
+  const history = dashboard?.history || riwayatData;
+
   return (
     <main className="flex-1 p-4 lg:p-6 flex flex-col gap-4 lg:gap-5">
+      {error && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700">
+          {error}
+        </div>
+      )}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
-        {statCards.map((card) => (
+        {statCards.map((card, index) => (
           <div
             key={card.label}
             className="bg-white rounded-xl border border-slate-100 shadow-sm p-4 flex items-center justify-between"
@@ -136,7 +164,12 @@ export default function DashboardKontraktor() {
                 {card.label}
               </p>
               <p className="text-2xl lg:text-3xl font-bold text-slate-800 mt-1">
-                {card.value}
+                {[
+                  summary?.total_submissions,
+                  summary?.in_review,
+                  summary?.approved,
+                  summary?.rejected,
+                ][index] ?? card.value}
               </p>
             </div>
             <div
@@ -230,7 +263,7 @@ export default function DashboardKontraktor() {
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            {dokumenList.map((doc, i) => (
+            {documents.map((doc, i) => (
               <div
                 key={i}
                 className="flex items-center justify-between py-1.5 border-b border-slate-50 last:border-0"
@@ -239,7 +272,7 @@ export default function DashboardKontraktor() {
                   {doc.label}
                 </span>
                 <span
-                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${doc.color}`}
+                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${doc.color || (doc.status === "Lengkap" ? "bg-emerald-100 text-emerald-700" : doc.status === "Perlu Update" ? "bg-orange-100 text-orange-700" : "bg-red-100 text-red-600")}`}
                 >
                   {doc.status}
                 </span>
@@ -266,19 +299,19 @@ export default function DashboardKontraktor() {
             </tr>
           </thead>
           <tbody>
-            {riwayatData.map((row) => (
+            {history.map((row, index) => (
               <tr
-                key={row.no}
+                key={row.id || row.no || index}
                 className="border-b border-slate-50 hover:bg-slate-50 transition-colors"
               >
-                <td className="py-3 px-3 text-slate-500">{row.no}</td>
+                <td className="py-3 px-3 text-slate-500">{row.no || index + 1}</td>
                 <td className="py-3 px-3 text-blue-600 font-semibold">
-                  {row.nomor}
+                  {row.nomor || row.number}
                 </td>
-                <td className="py-3 px-3 text-slate-600">{row.tanggal}</td>
+                <td className="py-3 px-3 text-slate-600">{row.tanggal || row.submitted_at}</td>
                 <td className="py-3 px-3">
                   <span
-                    className={`text-xs font-semibold px-2.5 py-1 rounded-full ${row.statusColor}`}
+                    className={`text-xs font-semibold px-2.5 py-1 rounded-full ${row.statusColor || (row.status?.includes("Lulus") ? "bg-emerald-100 text-emerald-700" : row.status?.includes("Gagal") ? "bg-red-100 text-red-600" : "bg-orange-100 text-orange-700")}`}
                   >
                     {row.status}
                   </span>
@@ -286,7 +319,7 @@ export default function DashboardKontraktor() {
                 <td
                   className={`py-3 px-3 ${row.nilaiBold ? "font-bold text-slate-800" : "text-slate-400"}`}
                 >
-                  {row.nilai}
+                  {row.nilai || row.final_score || "Belum Dinilai"}
                 </td>
                 <td className="py-3 px-3 text-right">
                   <button

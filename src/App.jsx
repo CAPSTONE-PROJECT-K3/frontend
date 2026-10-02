@@ -7,6 +7,17 @@ import HasilPenilaian from "./pages/kontraktor/HasilPenilaian";
 import PengajuanCSMS from "./pages/kontraktor/PengajuanCSMS";
 import Notifikasi from "./pages/kontraktor/Notifikasi";
 import ProfilKontraktor from "./pages/kontraktor/ProfilKontraktor";
+import LayoutHSE from "./layouts/hse/LayoutHSE";
+import DashboardHSE from "./pages/hse/DashboardHSE";
+import PengajuanCSMSHSE from "./pages/hse/PengajuanCSMSHSE";
+import DetailPengajuan from "./pages/hse/DetailPengajuan";
+import PreviewDokumen from "./pages/hse/PreviewDokumen";
+import PenilaianAI from "./pages/hse/PenilaianAI";
+import PenilaianManual from "./pages/hse/PenilaianManual";
+import DeteksiPlagiarisme from "./pages/hse/DeteksiPlagiarisme";
+import RiwayatEvaluasi from "./pages/hse/RiwayatEvaluasi";
+import NotifikasiHSE from "./pages/hse/NotifikasiHSE";
+import ProfilHSE from "./pages/hse/ProfilHSE";
 export default function App() {
   return (
     <BrowserRouter>
@@ -19,6 +30,18 @@ export default function App() {
           <Route path="/hasil-penilaian" element={<HasilPenilaian />} />
           <Route path="/notifikasi" element={<Notifikasi />} />
           <Route path="/profil" element={<ProfilKontraktor />} />
+        </Route>
+        <Route path="/hse" element={<LayoutHSE />}>
+          <Route index element={<DashboardHSE />} />
+          <Route path="pengajuan" element={<PengajuanCSMSHSE />} />
+          <Route path="pengajuan/detail" element={<DetailPengajuan />} />
+          <Route path="pengajuan/preview" element={<PreviewDokumen />} />
+          <Route path="pengajuan/ai" element={<PenilaianAI />} />
+          <Route path="pengajuan/manual" element={<PenilaianManual />} />
+          <Route path="pengajuan/plagiarisme" element={<DeteksiPlagiarisme />} />
+          <Route path="riwayat" element={<RiwayatEvaluasi />} />
+          <Route path="notifikasi" element={<NotifikasiHSE />} />
+          <Route path="profil" element={<ProfilHSE />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

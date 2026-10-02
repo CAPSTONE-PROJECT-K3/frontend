@@ -1,5 +1,7 @@
 import { CheckCircle2, Trash2, Upload, FileText } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { uploadSubmissionDocument } from "../../services/documentService";
 const steps = [
   { number: 1, label: "Data Perusahaan", done: true },
   { number: 2, label: "Dokumen Legal", done: true },
@@ -69,15 +71,22 @@ const dokumenCards = [
     error: null,
   },
 ];
-function UploadArea() {
+function UploadArea({ onSelect, uploading }) {
   return (
-    <div className="border-2 border-dashed border-slate-200 rounded-xl p-6 flex flex-col items-center gap-1 cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/30 transition-all group">
+    <label className="border-2 border-dashed border-slate-200 rounded-xl p-6 flex flex-col items-center gap-1 cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/30 transition-all group">
+      <input
+        type="file"
+        accept="application/pdf"
+        className="hidden"
+        disabled={uploading}
+        onChange={(event) => event.target.files?.[0] && onSelect(event.target.files[0])}
+      />
       <Upload className="w-6 h-6 text-slate-400 group-hover:text-emerald-500 transition-colors" />
       <p className="text-sm font-semibold text-emerald-600 group-hover:text-emerald-700">
-        Pilih file atau seret ke sini
+        {uploading ? "Mengunggah dokumen..." : "Pilih file atau seret ke sini"}
       </p>
       <p className="text-xs text-slate-400">Format PDF, Maksimal 10MB</p>
-    </div>
+    </label>
   );
 }
 function FileItem({ file, hasError }) {
@@ -108,8 +117,34 @@ function FileItem({ file, hasError }) {
 }
 export default function UnggahDokumen() {
   const navigate = useNavigate();
+  const [uploadedDocuments, setUploadedDocuments] = useState({});
+  const [uploadingId, setUploadingId] = useState(null);
+  const [uploadError, setUploadError] = useState("");
+  const submissionId = "CSMS-2026-035";
+
+  async function handleUpload(documentId, file) {
+    setUploadingId(documentId);
+    setUploadError("");
+
+    try {
+      const document = await uploadSubmissionDocument(submissionId, documentId, file);
+      setUploadedDocuments((current) => ({ ...current, [documentId]: document }));
+    } catch (error) {
+      setUploadError(
+        error.response?.data?.message || "Dokumen gagal diunggah. Coba lagi.",
+      );
+    } finally {
+      setUploadingId(null);
+    }
+  }
+
   return (
     <main className="flex-1 p-4 lg:p-6 flex flex-col gap-4 lg:gap-5 pb-24">
+      {uploadError && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-600">
+          {uploadError}
+        </div>
+      )}
       <div className="flex items-center justify-between text-xs text-slate-500">
         <div className="flex items-center gap-1">
           <span className="hover:text-emerald-600 cursor-pointer">Dasbor</span>
@@ -160,8 +195,16 @@ export default function UnggahDokumen() {
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {dokumenCards.map((doc) => {
-          const isUploaded = doc.status === "Diunggah";
+          const uploaded = uploadedDocuments[doc.id];
+          const isUploaded = doc.status === "Diunggah" || Boolean(uploaded);
           const hasError = !!doc.error;
+          const file = uploaded
+            ? {
+                name: uploaded.file_name,
+                size: uploaded.file_size || "Berhasil diunggah",
+                date: "Baru saja diunggah",
+              }
+            : doc.file;
           return (
             <div
               key={doc.id}
@@ -186,9 +229,9 @@ export default function UnggahDokumen() {
                   {doc.status}
                 </span>
               </div>
-              {doc.file ? (
+              {file ? (
                 <div className="flex flex-col gap-2">
-                  <FileItem file={doc.file} hasError={hasError} />
+                  <FileItem file={file} hasError={hasError} />
                   {hasError && (
                     <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2">
                       <p className="text-xs text-red-500 font-medium">
@@ -198,7 +241,10 @@ export default function UnggahDokumen() {
                   )}
                 </div>
               ) : (
-                <UploadArea />
+                <UploadArea
+                  uploading={uploadingId === doc.id}
+                  onSelect={(fileToUpload) => handleUpload(doc.id, fileToUpload)}
+                />
               )}
             </div>
           );
