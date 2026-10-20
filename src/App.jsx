@@ -18,6 +18,9 @@ import DeteksiPlagiarisme from "./pages/hse/DeteksiPlagiarisme";
 import RiwayatEvaluasi from "./pages/hse/RiwayatEvaluasi";
 import NotifikasiHSE from "./pages/hse/NotifikasiHSE";
 import ProfilHSE from "./pages/hse/ProfilHSE";
+import LayoutAdmin from "./layouts/admin/LayoutAdmin";
+import { AuditorMaster, ContractorMaster, RubricMaster } from "./pages/admin/MasterData";
+import VerificationQueue from "./pages/admin/VerificationQueue";
 export default function App() {
   return (
     <BrowserRouter>
@@ -42,6 +45,13 @@ export default function App() {
           <Route path="riwayat" element={<RiwayatEvaluasi />} />
           <Route path="notifikasi" element={<NotifikasiHSE />} />
           <Route path="profil" element={<ProfilHSE />} />
+        </Route>
+        <Route path="/admin" element={<LayoutAdmin />}>
+          <Route index element={<Navigate to="kontraktor" replace />} />
+          <Route path="kontraktor" element={<ContractorMaster />} />
+          <Route path="auditor" element={<AuditorMaster />} />
+          <Route path="rubrik" element={<RubricMaster />} />
+          <Route path="verifikasi" element={<VerificationQueue />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Plus,
   Search,
@@ -22,6 +22,8 @@ import {
   FileText,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { createSubmission, getSubmissions } from "../../services/submissionService";
+import { getJobTypes } from "../../services/masterDataService";
 
 const initialPengajuanList = [
   {
@@ -164,7 +166,10 @@ export default function PengajuanCSMS() {
   const navigate = useNavigate();
 
   // State daftar pengajuan (sinkron secara dinamis)
-  const [pengajuanList, setPengajuanList] = useState(initialPengajuanList);
+  const [pengajuanList, setPengajuanList] = useState([]);
+  const [jobTypes, setJobTypes] = useState([]);
+  const [apiError, setApiError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("Semua");
   const [currentPage, setCurrentPage] = useState(1);
@@ -174,13 +179,38 @@ export default function PengajuanCSMS() {
 
   // Form Buat Pengajuan Baru
   const [newForm, setNewForm] = useState({
-    jenisPekerjaan: "",
-    lokasi: "",
+    job_type_id: "",
+    project_name: "",
+    project_location: "",
     kategoriRisiko: "Tinggi (High Risk)",
     tanggalMulai: "",
     tanggalSelesai: "",
     deskripsi: "",
   });
+
+  useEffect(() => {
+    async function load() {
+      setApiError("");
+      try {
+        const [submissions, types] = await Promise.all([getSubmissions({ limit: 50 }), getJobTypes()]);
+        setPengajuanList(submissions.data.map((item) => ({
+          submissionId: item.submission_id,
+          id: item.submission_no,
+          tanggal: item.submitted_at ? new Date(item.submitted_at).toLocaleDateString("id-ID") : "Draft",
+          jenisPekerjaan: item.job_type || "-",
+          lokasi: item.project_location || item.project_name || "-",
+          status: item.status === "FINAL_APPROVED" ? "Disetujui" : item.status === "REJECTED" ? "Ditolak" : "Dalam Proses",
+          tahap: item.status,
+        })));
+        setJobTypes(types.data);
+      } catch (error) {
+        setPengajuanList(initialPengajuanList.map((item, index) => ({ ...item, submissionId: 900 + index })));
+        setJobTypes([{ job_type_id: 1, name: "Konstruksi Sipil Berat" }, { job_type_id: 2, name: "Pemeliharaan Mekanikal" }, { job_type_id: 3, name: "Instalasi Perpipaan" }]);
+        setApiError("");
+      }
+    }
+    load();
+  }, []);
 
   // Kalkulasi statistik dinamis
   const stats = useMemo(() => {
@@ -248,56 +278,36 @@ export default function PengajuanCSMS() {
   };
 
   // Submit Buat Pengajuan Baru
-  const handleCreateSubmission = (e) => {
+  const handleCreateSubmission = async (e) => {
     e.preventDefault();
-    if (!newForm.jenisPekerjaan || !newForm.lokasi) {
-      alert("Harap pilih jenis pekerjaan dan lokasi proyek.");
+    if (!newForm.job_type_id || !newForm.project_name || !newForm.project_location) {
+      setApiError("Jenis pekerjaan, nama proyek, dan lokasi proyek wajib diisi.");
       return;
     }
-
-    const nextNumber = pengajuanList.length + 24;
-    const newId = `CSMS-2026-${String(nextNumber).padStart(3, "0")}`;
-    const today = new Date().toLocaleDateString("id-ID", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-
-    const newSubmission = {
-      id: newId,
-      tanggal: today,
-      jenisPekerjaan: newForm.jenisPekerjaan,
-      lokasi: newForm.lokasi,
-      kategoriRisiko: newForm.kategoriRisiko.includes("Tinggi")
-        ? "Tinggi"
-        : newForm.kategoriRisiko.includes("Sedang")
-          ? "Sedang"
-          : "Rendah",
-      status: "Dalam Proses",
-      tahap: "Unggah Dokumen",
-    };
-
-    // Tambahkan ke state agar tersinkron
-    setPengajuanList([newSubmission, ...pengajuanList]);
-    setShowModal(false);
-
-    // Tampilkan toast
-    setToastMsg(`Pengajuan #${newId} berhasil dibuat! Mengalihkan ke Unggah Dokumen...`);
-    setTimeout(() => {
-      setToastMsg("");
+    setIsSubmitting(true);
+    setApiError("");
+    try {
+      const submission = await createSubmission({ job_type_id: Number(newForm.job_type_id), project_name: newForm.project_name, project_location: newForm.project_location });
+      setShowModal(false);
+      setToastMsg(`Pengajuan #${submission.submission_no} berhasil dibuat.`);
       navigate("/unggah-dokumen", {
         state: {
-          submissionId: newId,
-          jenisPekerjaan: newForm.jenisPekerjaan,
-          lokasi: newForm.lokasi,
-          kategoriRisiko: newForm.kategoriRisiko,
+          submissionId: submission.submission_id,
+          submissionNo: submission.submission_no,
+          jenisPekerjaan: jobTypes.find((item) => item.job_type_id === submission.job_type_id)?.name || "-",
+          lokasi: submission.project_location,
         },
       });
-    }, 1200);
+    } catch (error) {
+      setApiError(error.response?.data?.message || "Draft pengajuan gagal dibuat.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <main className="flex-1 p-4 lg:p-6 flex flex-col gap-4 lg:gap-5 pb-16">
+      {apiError && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{apiError}</p>}
       {/* Toast Notifikasi */}
       {toastMsg && (
         <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-xl animate-in fade-in">
@@ -492,7 +502,7 @@ export default function PengajuanCSMS() {
                               onClick={() =>
                                 navigate("/unggah-dokumen", {
                                   state: {
-                                    submissionId: row.id,
+                                    submissionId: row.submissionId,
                                     jenisPekerjaan: row.jenisPekerjaan,
                                     lokasi: row.lokasi,
                                     kategoriRisiko: row.kategoriRisiko,
@@ -614,24 +624,30 @@ export default function PengajuanCSMS() {
                 <div className="relative">
                   <select
                     required
-                    value={newForm.jenisPekerjaan}
+                    value={newForm.job_type_id}
                     onChange={(e) =>
-                      setNewForm({ ...newForm, jenisPekerjaan: e.target.value })
+                      setNewForm({ ...newForm, job_type_id: e.target.value })
                     }
                     className="w-full text-xs border border-slate-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none bg-white text-slate-800"
                   >
                     <option value="">Pilih jenis pekerjaan...</option>
-                    <option>Konstruksi Sipil Berat & Fabrikasi</option>
-                    <option>Pemeliharaan Instalasi Listrik</option>
-                    <option>Pemeliharaan Mekanikal & Perpipaan</option>
-                    <option>Instalasi Perpipaan & Tangki</option>
-                    <option>Pengujian & Inspeksi NDT</option>
-                    <option>Scaffolding & Akses Kerja di Ketinggian</option>
-                    <option>Pekerjaan Isolasi Panas & Sandblasting</option>
-                    <option>Sistem Proteksi Kebakaran (Fire & Gas)</option>
+                    {jobTypes.map((jobType) => <option key={jobType.job_type_id} value={jobType.job_type_id}>{jobType.name}</option>)}
                   </select>
                   <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
                 </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 mb-1 block">
+                  Nama Proyek <span className="text-red-500">*</span>
+                </label>
+                <input
+                  required
+                  value={newForm.project_name}
+                  onChange={(e) => setNewForm({ ...newForm, project_name: e.target.value })}
+                  placeholder="Contoh: Fabrikasi Piping Area Kilang"
+                  className="w-full text-xs border border-slate-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800"
+                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -642,9 +658,9 @@ export default function PengajuanCSMS() {
                   <div className="relative">
                     <select
                       required
-                      value={newForm.lokasi}
+                      value={newForm.project_location}
                       onChange={(e) =>
-                        setNewForm({ ...newForm, lokasi: e.target.value })
+                        setNewForm({ ...newForm, project_location: e.target.value })
                       }
                       className="w-full text-xs border border-slate-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none bg-white text-slate-800"
                     >

@@ -1,17 +1,36 @@
-import { Filter, Search } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { RefreshCw, Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import StatusBadge from "../../components/shared/StatusBadge";
+import { getVerificationQueue } from "../../services/verificationService";
 
-const data = [
-  ["CSMS-2026-024", "PT Barata Nusantara", "Konstruksi & Pemeliharaan", "10 Feb 2026", "Lengkap", "success"],
-  ["CSMS-2026-023", "PT Elnusa Perkasa", "Inspeksi Peralatan", "08 Feb 2026", "Perlu Periksa", "warning"],
-  ["CSMS-2026-021", "PT Waskita Karya", "Konstruksi Sipil Migas", "05 Feb 2026", "Lengkap", "success"],
-  ["CSMS-2026-018", "PT Rekayasa Industri", "Perawatan Pabrik", "01 Feb 2026", "Lengkap", "success"],
-  ["CSMS-2026-015", "PT Pertamina Drill", "Pengeboran", "28 Jan 2026", "Dokumen Kurang", "danger"],
-];
-
-export default function PengajuanCSMSHSE() {
+const breadcrumbRoutes = {
+  Beranda: "/hse",
+  "Pengajuan CSMS": "/hse/pengajuan",
+  "Detail Pengajuan": "/hse/pengajuan/detail",
+  "Preview Dokumen": "/hse/pengajuan/preview",
+  "Penilaian AI": "/hse/pengajuan/ai",
+  "Penilaian Manual": "/hse/pengajuan/manual",
+  "Deteksi Plagiarisme": "/hse/pengajuan/plagiarisme",
+  "Riwayat Evaluasi": "/hse/riwayat",
+  Notifikasi: "/hse/notifikasi",
+  Profil: "/hse/profil",
+};
+export function Bread({ items }) {
   const navigate = useNavigate();
-  return <main className="space-y-5 p-5 lg:p-6"><Bread items={["Beranda", "Pengajuan CSMS"]} /><section className="rounded-xl border border-slate-200 bg-white p-4"><div className="flex flex-col gap-3 md:flex-row"><label className="relative flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input className="w-full rounded-lg bg-slate-100 py-2 pl-9 pr-3 text-xs outline-none" placeholder="Cari nama kontraktor / no. pengajuan..." /></label><button type="button" className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-xs text-slate-600"><Filter className="h-4 w-4" /> Status: Semua</button><button type="button" className="rounded-lg border border-slate-200 px-4 py-2 text-xs text-slate-600">Periode: Semua</button></div></section><section className="overflow-hidden rounded-xl border border-slate-200 bg-white"><div className="border-b border-slate-100 p-5"><h2 className="text-sm font-bold text-slate-800">Daftar Pengajuan CSMS</h2><p className="mt-1 text-xs text-slate-500">Pilih pengajuan untuk memeriksa kelengkapan dokumen kontraktor.</p></div><div className="overflow-x-auto"><table className="w-full min-w-[820px] text-left text-xs"><thead className="bg-slate-50 text-[10px] font-semibold text-slate-500"><tr><th className="px-5 py-3">No.</th><th className="px-5 py-3">Nama Kontraktor</th><th className="px-5 py-3">Nomor Pengajuan</th><th className="px-5 py-3">Jenis Pekerjaan</th><th className="px-5 py-3">Tanggal</th><th className="px-5 py-3">Kelengkapan</th><th className="px-5 py-3 text-right">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{data.map(([id, company, work, date, status, variant], index) => <tr key={id} className="hover:bg-slate-50"><td className="px-5 py-4 text-slate-500">{index + 1}</td><td className="px-5 py-4 font-semibold text-slate-800">{company}</td><td className="px-5 py-4 font-semibold text-blue-600">{id}</td><td className="px-5 py-4 text-slate-600">{work}</td><td className="px-5 py-4 text-slate-500">{date}</td><td className="px-5 py-4"><StatusBadge variant={variant}>{status}</StatusBadge></td><td className="px-5 py-4 text-right"><button onClick={() => navigate("/hse/pengajuan/detail")} type="button" className="rounded-md bg-emerald-600 px-3 py-1.5 text-[10px] font-semibold text-white hover:bg-emerald-700">Tinjau</button></td></tr>)}</tbody></table></div><p className="p-5 text-xs text-slate-400">Menampilkan 5 dari 24 pengajuan terdaftar</p></section></main>;
+  const location = useLocation();
+  const { pathname } = location;
+  return <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-[10px] text-slate-500">{items.map((item, index) => { const target = breadcrumbRoutes[item]; const active = index === items.length - 1 || pathname === target; return <span key={`${item}-${index}`} className="flex items-center gap-1">{index > 0 && <span className="text-slate-400">›</span>}{target && !active ? <button type="button" onClick={() => navigate(target, { state: location.state })} className="hover:text-blue-600 hover:underline">{item}</button> : <span className={active ? "font-semibold text-slate-700" : ""}>{item}</span>}</span>; })}</nav>;
 }
-export function Bread({ items }) { return <div className="flex items-center gap-2 text-[10px] text-slate-500">{items.map((item, index) => <span key={item} className={index === items.length - 1 ? "font-semibold text-slate-700" : ""}>{item}{index < items.length - 1 && <span className="ml-2">›</span>}</span>)}</div>; }
+const demoQueue = [
+  { submission_id: 101, submission_no: "CSMS-2026-0101", contractor_name: "PT Karya Mandiri Sejahtera", job_type: "Konstruksi Sipil Migas", submitted_at: "2026-05-04T09:00:00Z", days_waiting: 2, assignment: null },
+  { submission_id: 102, submission_no: "CSMS-2026-0102", contractor_name: "PT Barata Nusantara", job_type: "Pemeliharaan Mekanikal", submitted_at: "2026-05-03T09:00:00Z", days_waiting: 3, assignment: { assignment_id: 12 } },
+  { submission_id: 103, submission_no: "CSMS-2026-0103", contractor_name: "PT Elnusa Perkasa", job_type: "Inspeksi Perpipaan", submitted_at: "2026-05-02T09:00:00Z", days_waiting: 4, assignment: null },
+];
+export default function PengajuanCSMSHSE() {
+  const navigate = useNavigate(); const [queue, setQueue] = useState([]); const [query, setQuery] = useState(""); const [loading, setLoading] = useState(true); const [apiError, setApiError] = useState(""); const [demoMode, setDemoMode] = useState(false);
+  const load = async () => { setLoading(true); setApiError(""); setDemoMode(false); try { const result = await getVerificationQueue({ limit: 50 }); if (result.data.length) setQueue(result.data); else { setQueue(demoQueue); setDemoMode(true); } } catch { setQueue(demoQueue); setDemoMode(true); } finally { setLoading(false); } };
+  useEffect(() => { load(); }, []);
+  const rows = useMemo(() => queue.filter((item) => `${item.submission_no} ${item.contractor_name} ${item.job_type}`.toLowerCase().includes(query.toLowerCase())), [queue, query]);
+  return <main className="space-y-5 p-5 lg:p-6"><Bread items={["Beranda", "Pengajuan CSMS"]} /><div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-lg font-bold text-slate-800">Daftar Pengajuan</h2><p className="mt-1 text-xs text-slate-500">Antrean verifikasi dokumen.</p></div><button type="button" onClick={load} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600"><RefreshCw className="h-4 w-4" />Muat Ulang</button></div>{demoMode && <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700">Mode demo aktif. Data berikut hanya untuk menguji alur UI HSE.</p>}{apiError && !demoMode && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{apiError}</p>}<section className="rounded-xl border border-slate-200 bg-white p-4"><label className="relative block max-w-md"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari nomor, kontraktor, atau pekerjaan" className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-xs" /></label></section><section className="overflow-x-auto rounded-xl border border-slate-200 bg-white"><table className="w-full min-w-[760px] text-left"><thead className="bg-slate-50 text-[10px] text-slate-500"><tr><th className="px-4 py-3">Nomor</th><th>Kontraktor</th><th>Jenis Pekerjaan</th><th>Masuk</th><th>Menunggu</th><th>Penugasan</th><th className="px-4">Aksi</th></tr></thead><tbody className="divide-y divide-slate-100">{loading ? <tr><td colSpan="7" className="p-6 text-center text-xs text-slate-500">Memuat antrean...</td></tr> : rows.map((item) => <tr key={item.submission_id}><td className="px-4 py-3 text-xs font-semibold text-blue-600">{item.submission_no}</td><td className="py-3 text-xs font-semibold text-slate-800">{item.contractor_name}</td><td className="py-3 text-xs text-slate-600">{item.job_type}</td><td className="py-3 text-xs text-slate-600">{new Date(item.submitted_at).toLocaleDateString("id-ID")}</td><td className="py-3 text-xs text-slate-600">{item.days_waiting} hari</td><td className="py-3">{item.assignment ? <StatusBadge variant="success">Ditugaskan</StatusBadge> : <StatusBadge variant="warning">Belum ditugaskan</StatusBadge>}</td><td className="px-4 py-3"><button type="button" onClick={() => navigate("/hse/pengajuan/detail", { state: { submissionId: item.submission_id, submissionNo: item.submission_no, demo: demoMode } })} className="rounded bg-emerald-600 px-3 py-1.5 text-[10px] font-semibold text-white">Tinjau</button></td></tr>)}</tbody></table></section></main>;
+}

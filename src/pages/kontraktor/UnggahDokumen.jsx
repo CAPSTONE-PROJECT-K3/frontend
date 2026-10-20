@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   CheckCircle2,
@@ -17,7 +17,8 @@ import {
   AlertCircle,
   FileCheck2,
 } from "lucide-react";
-import { uploadSubmissionDocument } from "../../services/documentService";
+import { uploadDocumentVersion, uploadSubmissionDocument } from "../../services/documentService";
+import { getDocumentChecklist, submitSubmission } from "../../services/submissionService";
 
 const stepConfig = [
   { number: 1, label: "Data Perusahaan", desc: "Profil & legalitas dasar" },
@@ -234,7 +235,7 @@ function FileItem({ file, hasError, onDelete }) {
 export default function UnggahDokumen() {
   const navigate = useNavigate();
   const location = useLocation();
-  const submissionId = location.state?.submissionId || "CSMS-2026-035";
+  const submissionId = location.state?.submissionId;
 
   // Step state: 1 sampai 5
   const [currentStep, setCurrentStep] = useState(1);
@@ -242,6 +243,8 @@ export default function UnggahDokumen() {
   const [uploadingId, setUploadingId] = useState(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [agreeStatement, setAgreeStatement] = useState(false);
+  const [apiError, setApiError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Data Perusahaan (Tahap 1)
   const [companyData, setCompanyData] = useState({
@@ -259,9 +262,28 @@ export default function UnggahDokumen() {
   });
 
   // State Dokumen tiap tahap
-  const [legalDocs, setLegalDocs] = useState(initialLegalDocs);
-  const [k3Docs, setK3Docs] = useState(initialK3Docs);
-  const [technicalDocs, setTechnicalDocs] = useState(initialTechnicalDocs);
+  const [legalDocs, setLegalDocs] = useState([]);
+  const [k3Docs, setK3Docs] = useState([]);
+  const [technicalDocs, setTechnicalDocs] = useState([]);
+
+  useEffect(() => {
+    if (!submissionId) {
+      setApiError("Pilih draft pengajuan terlebih dahulu. Upload memerlukan submission_id dari backend.");
+      return;
+    }
+    async function loadChecklist() {
+      try {
+        const checklist = await getDocumentChecklist(submissionId);
+        const docs = checklist.items.map((item) => ({ id: item.document_type_id, title: item.name, desc: item.is_required ? "Dokumen wajib sesuai checklist pengajuan." : "Dokumen opsional sesuai checklist pengajuan.", status: item.submission_document ? "Diunggah" : "Belum Diunggah", submissionDocumentId: item.submission_document?.submission_document_id, file: item.submission_document?.latest_version ? { name: item.submission_document.latest_version.file_name, size: "Tersimpan di server", date: item.submission_document.latest_version.uploaded_at } : null, error: null }));
+        setLegalDocs(docs);
+        setK3Docs([]);
+        setTechnicalDocs([]);
+      } catch (error) {
+        setApiError(error.response?.data?.message || "Checklist dokumen tidak dapat dimuat dari API.");
+      }
+    }
+    loadChecklist();
+  }, [submissionId]);
 
   // Notifikasi draf
   const showSavedAlert = (text = "Draf pengajuan berhasil disimpan!") => {
@@ -291,12 +313,15 @@ export default function UnggahDokumen() {
       return;
     }
 
+    if (!submissionId) {
+      setApiError("Upload membutuhkan submission_id dari backend.");
+      return;
+    }
     setUploadingId(docId);
     try {
-      await uploadSubmissionDocument(submissionId, docId, file);
-    } catch {
-      // fallback mockup jika backend offline
-    } finally {
+      const current = listState.find((item) => item.id === docId);
+      if (current?.submissionDocumentId) await uploadDocumentVersion(current.submissionDocumentId, file);
+      else await uploadSubmissionDocument(submissionId, docId, file);
       setListState((prev) =>
         prev.map((d) =>
           d.id === docId
@@ -313,7 +338,24 @@ export default function UnggahDokumen() {
             : d,
         ),
       );
+    } catch (error) {
+      setApiError(error.response?.data?.message || "Dokumen gagal diunggah. Status tidak diubah.");
+    } finally {
       setUploadingId(null);
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!submissionId) { setApiError("Kirim pengajuan membutuhkan submission_id dari backend."); return; }
+    setIsSubmitting(true);
+    setApiError("");
+    try {
+      await submitSubmission(submissionId);
+      setShowSuccessModal(true);
+    } catch (error) {
+      setApiError(error.response?.data?.message || "Pengajuan gagal dikirim.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -355,6 +397,7 @@ export default function UnggahDokumen() {
 
   return (
     <main className="flex-1 p-4 lg:p-6 flex flex-col gap-4 lg:gap-5 pb-24">
+      {apiError && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{apiError}</p>}
       {/* Toast Notifikasi Simpan Draf */}
       {saveToast && (
         <div className="fixed top-20 right-6 z-50 flex items-center gap-2 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-lg shadow-lg animate-in fade-in slide-in-from-top-2">
@@ -381,7 +424,7 @@ export default function UnggahDokumen() {
         </div>
         <div className="flex items-center gap-2">
           <span className="font-semibold text-slate-700">
-            No. Pengajuan: <span className="text-blue-600">{submissionId}</span>
+            No. Pengajuan: <span className="text-blue-600">{location.state?.submissionNo || submissionId || "-"}</span>
           </span>
           <span className="text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-medium border border-blue-200">
             {uploadPercentage}% Berkas Terisi
@@ -1009,16 +1052,16 @@ export default function UnggahDokumen() {
           ) : (
             <button
               type="button"
-              disabled={!agreeStatement}
-              onClick={() => setShowSuccessModal(true)}
+              disabled={!agreeStatement || isSubmitting}
+              onClick={handleSubmit}
               className={`flex items-center gap-1.5 text-white text-xs font-semibold px-6 py-2.5 rounded-lg transition-colors shadow-sm ${
-                agreeStatement
+                agreeStatement && !isSubmitting
                   ? "bg-blue-600 hover:bg-blue-700 cursor-pointer"
                   : "bg-slate-300 cursor-not-allowed"
               }`}
             >
               <Send className="w-3.5 h-3.5" />
-              <span>Kirim Pengajuan CSMS</span>
+              <span>{isSubmitting ? "Mengirim..." : "Kirim Pengajuan CSMS"}</span>
             </button>
           )}
         </div>
