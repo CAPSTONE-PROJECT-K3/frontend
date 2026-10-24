@@ -13,6 +13,7 @@ import PengajuanCSMSHSE from "./pages/hse/PengajuanCSMSHSE";
 import DetailPengajuan from "./pages/hse/DetailPengajuan";
 import PreviewDokumen from "./pages/hse/PreviewDokumen";
 import PenilaianAI from "./pages/hse/PenilaianAI";
+import DetailPenilaianAI from "./pages/hse/DetailPenilaianAI";
 import PenilaianManual from "./pages/hse/PenilaianManual";
 import DeteksiPlagiarisme from "./pages/hse/DeteksiPlagiarisme";
 import RiwayatEvaluasi from "./pages/hse/RiwayatEvaluasi";
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="pengajuan/detail" element={<DetailPengajuan />} />
           <Route path="pengajuan/preview" element={<PreviewDokumen />} />
           <Route path="pengajuan/ai" element={<PenilaianAI />} />
+          <Route path="pengajuan/ai/detail" element={<DetailPenilaianAI />} />
           <Route path="pengajuan/manual" element={<PenilaianManual />} />
           <Route path="pengajuan/plagiarisme" element={<DeteksiPlagiarisme />} />
           <Route path="riwayat" element={<RiwayatEvaluasi />} />

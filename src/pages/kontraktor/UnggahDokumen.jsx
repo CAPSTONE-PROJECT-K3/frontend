@@ -199,14 +199,12 @@ function UploadArea({ onSelect, uploading }) {
 function FileItem({ file, hasError, onDelete }) {
   return (
     <div
-      className={`flex items-center gap-3 p-3 rounded-lg border ${
-        hasError ? "border-red-200 bg-red-50" : "border-slate-100 bg-slate-50"
-      }`}
+      className={`flex items-center gap-3 p-3 rounded-lg border ${hasError ? "border-red-200 bg-red-50" : "border-slate-100 bg-slate-50"
+        }`}
     >
       <div
-        className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-          hasError ? "bg-red-100" : "bg-emerald-100"
-        }`}
+        className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${hasError ? "bg-red-100" : "bg-emerald-100"
+          }`}
       >
         <FileText
           className={`w-4 h-4 ${hasError ? "text-red-500" : "text-emerald-600"}`}
@@ -298,15 +296,15 @@ export default function UnggahDokumen() {
         prev.map((d) =>
           d.id === docId
             ? {
-                ...d,
-                file: {
-                  name: file.name,
-                  size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-                  date: "Baru saja diunggah",
-                },
-                status: "Belum Diunggah",
-                error: "Catatan: Format file harus PDF",
-              }
+              ...d,
+              file: {
+                name: file.name,
+                size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
+                date: "Baru saja diunggah",
+              },
+              status: "Belum Diunggah",
+              error: "Catatan: Format file harus PDF",
+            }
             : d,
         ),
       );
@@ -326,15 +324,15 @@ export default function UnggahDokumen() {
         prev.map((d) =>
           d.id === docId
             ? {
-                ...d,
-                status: "Diunggah",
-                error: null,
-                file: {
-                  name: file.name,
-                  size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-                  date: "Baru saja diunggah",
-                },
-              }
+              ...d,
+              status: "Diunggah",
+              error: null,
+              file: {
+                name: file.name,
+                size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
+                date: "Baru saja diunggah",
+              },
+            }
             : d,
         ),
       );
@@ -450,13 +448,12 @@ export default function UnggahDokumen() {
                   className="group flex flex-col items-center gap-1.5 flex-shrink-0 text-left outline-none"
                 >
                   <div
-                    className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-sm ${
-                      isCurrent
-                        ? "bg-[#121e35] text-white ring-4 ring-slate-100"
-                        : isDone
-                          ? "bg-emerald-500 text-white"
-                          : "bg-slate-100 text-slate-500 group-hover:bg-slate-200"
-                    }`}
+                    className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-all shadow-sm ${isCurrent
+                      ? "bg-[#121e35] text-white ring-4 ring-slate-100"
+                      : isDone
+                        ? "bg-emerald-500 text-white"
+                        : "bg-slate-100 text-slate-500 group-hover:bg-slate-200"
+                      }`}
                   >
                     {isDone ? (
                       <CheckCircle2 className="w-5 h-5" />
@@ -466,13 +463,12 @@ export default function UnggahDokumen() {
                   </div>
                   <div className="text-center">
                     <span
-                      className={`text-xs block font-semibold whitespace-nowrap transition-colors ${
-                        isCurrent
-                          ? "text-blue-600"
-                          : isDone
-                            ? "text-slate-800"
-                            : "text-slate-500"
-                      }`}
+                      className={`text-xs block font-semibold whitespace-nowrap transition-colors ${isCurrent
+                        ? "text-blue-600"
+                        : isDone
+                          ? "text-slate-800"
+                          : "text-slate-500"
+                        }`}
                     >
                       {step.label}
                     </span>
@@ -483,11 +479,10 @@ export default function UnggahDokumen() {
                 </button>
                 {i < stepConfig.length - 1 && (
                   <div
-                    className={`h-0.5 flex-1 mx-3 mb-6 transition-colors ${
-                      step.number < currentStep || isDone
-                        ? "bg-emerald-400"
-                        : "bg-slate-200"
-                    }`}
+                    className={`h-0.5 flex-1 mx-3 mb-6 transition-colors ${step.number < currentStep || isDone
+                      ? "bg-emerald-400"
+                      : "bg-slate-200"
+                      }`}
                   />
                 )}
               </div>
@@ -687,9 +682,8 @@ export default function UnggahDokumen() {
               return (
                 <div
                   key={doc.id}
-                  className={`bg-white rounded-xl border shadow-sm p-5 flex flex-col gap-3 transition-all ${
-                    hasError ? "border-red-300 ring-1 ring-red-200" : "border-slate-200"
-                  }`}
+                  className={`bg-white rounded-xl border shadow-sm p-5 flex flex-col gap-3 transition-all ${hasError ? "border-red-300 ring-1 ring-red-200" : "border-slate-200"
+                    }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -699,11 +693,10 @@ export default function UnggahDokumen() {
                       <p className="text-[11px] text-slate-500 mt-0.5">{doc.desc}</p>
                     </div>
                     <span
-                      className={`text-[10px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ${
-                        isUploaded
-                          ? "bg-emerald-100 text-emerald-700"
-                          : "bg-orange-100 text-orange-600"
-                      }`}
+                      className={`text-[10px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ${isUploaded
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-orange-100 text-orange-600"
+                        }`}
                     >
                       {doc.status}
                     </span>
@@ -770,9 +763,8 @@ export default function UnggahDokumen() {
               return (
                 <div
                   key={doc.id}
-                  className={`bg-white rounded-xl border shadow-sm p-5 flex flex-col gap-3 transition-all ${
-                    hasError ? "border-red-300 ring-1 ring-red-200" : "border-slate-200"
-                  }`}
+                  className={`bg-white rounded-xl border shadow-sm p-5 flex flex-col gap-3 transition-all ${hasError ? "border-red-300 ring-1 ring-red-200" : "border-slate-200"
+                    }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -782,11 +774,10 @@ export default function UnggahDokumen() {
                       <p className="text-[11px] text-slate-500 mt-0.5">{doc.desc}</p>
                     </div>
                     <span
-                      className={`text-[10px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ${
-                        isUploaded
-                          ? "bg-emerald-100 text-emerald-700"
-                          : "bg-orange-100 text-orange-600"
-                      }`}
+                      className={`text-[10px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ${isUploaded
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-orange-100 text-orange-600"
+                        }`}
                     >
                       {doc.status}
                     </span>
@@ -853,9 +844,8 @@ export default function UnggahDokumen() {
               return (
                 <div
                   key={doc.id}
-                  className={`bg-white rounded-xl border shadow-sm p-5 flex flex-col gap-3 transition-all ${
-                    hasError ? "border-red-300 ring-1 ring-red-200" : "border-slate-200"
-                  }`}
+                  className={`bg-white rounded-xl border shadow-sm p-5 flex flex-col gap-3 transition-all ${hasError ? "border-red-300 ring-1 ring-red-200" : "border-slate-200"
+                    }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -865,11 +855,10 @@ export default function UnggahDokumen() {
                       <p className="text-[11px] text-slate-500 mt-0.5">{doc.desc}</p>
                     </div>
                     <span
-                      className={`text-[10px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ${
-                        isUploaded
-                          ? "bg-emerald-100 text-emerald-700"
-                          : "bg-orange-100 text-orange-600"
-                      }`}
+                      className={`text-[10px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ${isUploaded
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-orange-100 text-orange-600"
+                        }`}
                     >
                       {doc.status}
                     </span>
