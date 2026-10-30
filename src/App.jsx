@@ -1,4 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/shared/ProtectedRoute";
+import LoginPage from "./pages/LoginPage";
 import LayoutKontraktor from "./layouts/kontraktor/LayoutKontraktor";
 import DashboardKontraktor from "./pages/kontraktor/DashboardKontraktor";
 import UnggahDokumen from "./pages/kontraktor/UnggahDokumen";
@@ -22,41 +25,61 @@ import ProfilHSE from "./pages/hse/ProfilHSE";
 import LayoutAdmin from "./layouts/admin/LayoutAdmin";
 import { AuditorMaster, ContractorMaster, RubricMaster } from "./pages/admin/MasterData";
 import VerificationQueue from "./pages/admin/VerificationQueue";
+
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<LayoutKontraktor />}>
-          <Route path="/" element={<DashboardKontraktor />} />
-          <Route path="/pengajuan-csms" element={<PengajuanCSMS />} />
-          <Route path="/unggah-dokumen" element={<UnggahDokumen />} />
-          <Route path="/status-pengajuan" element={<StatusPengajuan />} />
-          <Route path="/hasil-penilaian" element={<HasilPenilaian />} />
-          <Route path="/notifikasi" element={<Notifikasi />} />
-          <Route path="/profil" element={<ProfilKontraktor />} />
-        </Route>
-        <Route path="/hse" element={<LayoutHSE />}>
-          <Route index element={<DashboardHSE />} />
-          <Route path="pengajuan" element={<PengajuanCSMSHSE />} />
-          <Route path="pengajuan/detail" element={<DetailPengajuan />} />
-          <Route path="pengajuan/preview" element={<PreviewDokumen />} />
-          <Route path="pengajuan/ai" element={<PenilaianAI />} />
-          <Route path="pengajuan/ai/detail" element={<DetailPenilaianAI />} />
-          <Route path="pengajuan/manual" element={<PenilaianManual />} />
-          <Route path="pengajuan/plagiarisme" element={<DeteksiPlagiarisme />} />
-          <Route path="riwayat" element={<RiwayatEvaluasi />} />
-          <Route path="notifikasi" element={<NotifikasiHSE />} />
-          <Route path="profil" element={<ProfilHSE />} />
-        </Route>
-        <Route path="/admin" element={<LayoutAdmin />}>
-          <Route index element={<Navigate to="kontraktor" replace />} />
-          <Route path="kontraktor" element={<ContractorMaster />} />
-          <Route path="auditor" element={<AuditorMaster />} />
-          <Route path="rubrik" element={<RubricMaster />} />
-          <Route path="verifikasi" element={<VerificationQueue />} />
-        </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public Route */}
+          <Route path="/login" element={<LoginPage />} />
+
+          {/* Protected Route Kontraktor */}
+          <Route element={<ProtectedRoute allowedRoles={["kontraktor"]} />}>
+            <Route element={<LayoutKontraktor />}>
+              <Route path="/" element={<DashboardKontraktor />} />
+              <Route path="/pengajuan-csms" element={<PengajuanCSMS />} />
+              <Route path="/unggah-dokumen" element={<UnggahDokumen />} />
+              <Route path="/status-pengajuan" element={<StatusPengajuan />} />
+              <Route path="/hasil-penilaian" element={<HasilPenilaian />} />
+              <Route path="/notifikasi" element={<Notifikasi />} />
+              <Route path="/profil" element={<ProfilKontraktor />} />
+            </Route>
+          </Route>
+
+          {/* Protected Route HSE / Auditor */}
+          <Route element={<ProtectedRoute allowedRoles={["hse", "auditor"]} />}>
+            <Route path="/hse" element={<LayoutHSE />}>
+              <Route index element={<DashboardHSE />} />
+              <Route path="pengajuan" element={<PengajuanCSMSHSE />} />
+              <Route path="pengajuan/detail" element={<DetailPengajuan />} />
+              <Route path="pengajuan/preview" element={<PreviewDokumen />} />
+              <Route path="pengajuan/ai" element={<PenilaianAI />} />
+              <Route path="pengajuan/ai/detail" element={<DetailPenilaianAI />} />
+              <Route path="pengajuan/manual" element={<PenilaianManual />} />
+              <Route path="pengajuan/plagiarisme" element={<DeteksiPlagiarisme />} />
+              <Route path="riwayat" element={<RiwayatEvaluasi />} />
+              <Route path="notifikasi" element={<NotifikasiHSE />} />
+              <Route path="profil" element={<ProfilHSE />} />
+            </Route>
+          </Route>
+
+          {/* Protected Route Admin */}
+          <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+            <Route path="/admin" element={<LayoutAdmin />}>
+              <Route index element={<Navigate to="kontraktor" replace />} />
+              <Route path="kontraktor" element={<ContractorMaster />} />
+              <Route path="auditor" element={<AuditorMaster />} />
+              <Route path="rubrik" element={<RubricMaster />} />
+              <Route path="verifikasi" element={<VerificationQueue />} />
+            </Route>
+          </Route>
+
+          {/* Catch-all redirect */}
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
+

@@ -1,4 +1,5 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import {
   LayoutDashboard,
   FileText,
@@ -28,6 +29,13 @@ export default function SidebarKontraktor({
   mobileOpen,
   onMobileClose,
 }) {
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login");
+  };
   return (
     <>
       {mobileOpen && (
@@ -128,7 +136,10 @@ export default function SidebarKontraktor({
                   </p>
                 </div>
               </div>
-              <button className="flex items-center gap-2 text-slate-400 hover:text-red-400 transition-colors text-xs px-2">
+              <button 
+                onClick={handleLogout}
+                className="flex items-center gap-2 text-slate-400 hover:text-red-400 transition-colors text-xs px-2 cursor-pointer"
+              >
                 <LogOut className="w-3.5 h-3.5" />
                 Keluar Sistem
               </button>
@@ -143,8 +154,9 @@ export default function SidebarKontraktor({
                 />
               </div>
               <button
+                onClick={handleLogout}
                 title="Keluar Sistem"
-                className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-red-400 hover:bg-white/5 transition-colors"
+                className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-red-400 hover:bg-white/5 transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
               </button>
