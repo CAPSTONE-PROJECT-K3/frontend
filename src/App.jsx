@@ -25,6 +25,7 @@ import ProfilHSE from "./pages/hse/ProfilHSE";
 import LayoutAdmin from "./layouts/admin/LayoutAdmin";
 import { AuditorMaster, ContractorMaster, RubricMaster } from "./pages/admin/MasterData";
 import VerificationQueue from "./pages/admin/VerificationQueue";
+import AuditScoring from "./pages/admin/AuditScoring";
 
 export default function App() {
   return (
@@ -72,6 +73,7 @@ export default function App() {
               <Route path="auditor" element={<AuditorMaster />} />
               <Route path="rubrik" element={<RubricMaster />} />
               <Route path="verifikasi" element={<VerificationQueue />} />
+              <Route path="audit-scoring" element={<AuditScoring />} />
             </Route>
           </Route>
 
@@ -82,4 +84,3 @@ export default function App() {
     </AuthProvider>
   );
 }
-
