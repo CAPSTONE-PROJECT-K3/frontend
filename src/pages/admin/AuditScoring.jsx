@@ -20,6 +20,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Download,
 } from "lucide-react";
 import { getSubmissions } from "../../services/submissionService";
 
@@ -270,6 +271,20 @@ const INITIAL_AUDIT_DATA = [
     ],
   },
 ];
+
+const simulatedEvidence = [
+  { fileName: "bukti-kemiripan-kebijakan-k3ll.pdf", note: "Bagian kebijakan APD memiliki kemiripan 8% dengan dokumen pembanding.", size: "248 KB" },
+  { fileName: "bukti-kemiripan-sop-tanggap-darurat.pdf", note: "Bagian prosedur tanggap darurat memiliki kemiripan 5% dengan SOP pembanding.", size: "196 KB" },
+  { fileName: "bukti-kemiripan-laporan-k3ll.pdf", note: "Bagian laporan bulanan memiliki kemiripan 3% dengan regulasi internal.", size: "174 KB" },
+];
+
+function downloadSimulatedEvidence(evidence, submissionNo) {
+  const contents = ["BUKTI TEMUAN PLAGIARISME — DATA SIMULASI", `Pengajuan: ${submissionNo}`, `File: ${evidence.fileName}`, "", evidence.note, "", "Catatan: Bukti ini dibuat dari data dummy frontend, bukan hasil scan backend."].join("\n");
+  const url = URL.createObjectURL(new Blob([contents], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url; link.download = evidence.fileName.replace(".pdf", ".txt"); link.click();
+  URL.revokeObjectURL(url);
+}
 
 export default function AuditScoring() {
   const [data, setData] = useState(INITIAL_AUDIT_DATA);
@@ -856,14 +871,16 @@ export default function AuditScoring() {
                 </div>
               </div>
 
-              {/* Catatan / Catatan Auditor */}
-              <div className="rounded-xl border border-slate-200 bg-amber-50/30 p-3.5 text-xs">
-                <p className="font-semibold text-slate-700">
-                  Catatan Verifikasi & Justifikasi:
-                </p>
-                <p className="mt-1 text-slate-600 leading-relaxed">
-                  {selectedAudit.notes}
-                </p>
+              {/* Bukti temuan simulasi untuk peninjauan audit Admin */}
+              <div className="rounded-xl border border-amber-200 bg-amber-50/30 p-3.5 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-semibold text-slate-700">Bukti Temuan</p>
+                  <span className="rounded bg-amber-100 px-2 py-1 text-[9px] font-semibold text-amber-700">Data simulasi frontend</span>
+                </div>
+                <p className="mt-1 text-[10px] text-slate-600">Bukti berikut hanya contoh untuk peninjauan audit Admin, bukan hasil scan backend.</p>
+                <div className="mt-3 space-y-2">
+                  {simulatedEvidence.map((evidence) => <div key={evidence.fileName} className="flex flex-col gap-2 rounded-lg border border-amber-100 bg-white p-2.5 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="flex items-center gap-1.5 truncate font-semibold text-blue-600"><FileText className="h-3.5 w-3.5 shrink-0 text-red-500" />{evidence.fileName}</p><p className="mt-1 text-[10px] leading-relaxed text-slate-600">{evidence.note}</p><p className="mt-1 text-[9px] text-slate-400">{evidence.size} · Simulasi</p></div><button type="button" onClick={() => downloadSimulatedEvidence(evidence, selectedAudit.submission_no)} className="inline-flex shrink-0 items-center justify-center gap-1 rounded border border-slate-200 px-2 py-1.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50"><Download className="h-3 w-3" />Unduh</button></div>)}
+                </div>
               </div>
 
               {/* Timeline / Audit Trail Log */}

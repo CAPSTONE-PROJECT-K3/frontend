@@ -11,6 +11,7 @@ const breadcrumbRoutes = {
   "Preview Dokumen": "/hse/pengajuan/preview",
   "Penilaian AI": "/hse/pengajuan/ai",
   "Penilaian Manual": "/hse/pengajuan/manual",
+  "Keputusan Akhir": "/hse/keputusan",
   "Deteksi Plagiarisme": "/hse/pengajuan/plagiarisme",
   "Riwayat Evaluasi": "/hse/riwayat",
   Notifikasi: "/hse/notifikasi",

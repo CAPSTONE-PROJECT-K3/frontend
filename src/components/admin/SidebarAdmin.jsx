@@ -6,6 +6,8 @@ import {
   Users,
   LogOut,
   FileCheck2,
+  BarChart3,
+  FileBarChart,
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -17,6 +19,8 @@ const items = [
   { to: "/admin/audit-scoring", label: "Pengajuan CSMS", icon: FileCheck2 },
   { to: "/admin/rubrik", label: "Rubrik Evaluasi", icon: ClipboardList },
   { to: "/admin/verifikasi", label: "Antrean Verifikasi", icon: ClipboardList },
+  { to: "/admin/analitik", label: "Dashboard Analitik", icon: BarChart3 },
+  { to: "/admin/laporan-eksekutif", label: "Laporan Eksekutif", icon: FileBarChart },
 ];
 
 export default function SidebarAdmin({ mobile, onClose }) {

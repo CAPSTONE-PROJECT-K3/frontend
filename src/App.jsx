@@ -26,6 +26,8 @@ import LayoutAdmin from "./layouts/admin/LayoutAdmin";
 import { AuditorMaster, ContractorMaster, RubricMaster } from "./pages/admin/MasterData";
 import VerificationQueue from "./pages/admin/VerificationQueue";
 import AuditScoring from "./pages/admin/AuditScoring";
+import { AnalyticsDashboard, ExecutiveReport } from "./pages/admin/AnalitikLaporan";
+import KeputusanAkhir from "./pages/hse/KeputusanAkhir";
 
 export default function App() {
   return (
@@ -58,6 +60,7 @@ export default function App() {
               <Route path="pengajuan/ai" element={<PenilaianAI />} />
               <Route path="pengajuan/ai/detail" element={<DetailPenilaianAI />} />
               <Route path="pengajuan/manual" element={<PenilaianManual />} />
+              <Route path="keputusan" element={<KeputusanAkhir />} />
               <Route path="pengajuan/plagiarisme" element={<DeteksiPlagiarisme />} />
               <Route path="riwayat" element={<RiwayatEvaluasi />} />
               <Route path="notifikasi" element={<NotifikasiHSE />} />
@@ -74,6 +77,8 @@ export default function App() {
               <Route path="rubrik" element={<RubricMaster />} />
               <Route path="verifikasi" element={<VerificationQueue />} />
               <Route path="audit-scoring" element={<AuditScoring />} />
+              <Route path="analitik" element={<AnalyticsDashboard />} />
+              <Route path="laporan-eksekutif" element={<ExecutiveReport />} />
             </Route>
           </Route>
 
