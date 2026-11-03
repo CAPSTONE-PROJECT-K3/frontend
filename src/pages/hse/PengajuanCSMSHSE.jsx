@@ -6,6 +6,8 @@ import { getVerificationQueue } from "../../services/verificationService";
 
 const breadcrumbRoutes = {
   Beranda: "/hse",
+  Dasbor: "/hse",
+  Pengajuan: "/hse/pengajuan/preview",
   "Pengajuan CSMS": "/hse/pengajuan",
   "Detail Pengajuan": "/hse/pengajuan/detail",
   "Preview Dokumen": "/hse/pengajuan/preview",
