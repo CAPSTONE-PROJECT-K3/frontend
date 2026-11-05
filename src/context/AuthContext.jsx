@@ -1,31 +1,36 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { login as loginService, logout as logoutService, getCurrentUser } from "../services/authService";
 
+import { getToken, clearSession } from "../services/session";
+
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
-      const saved = localStorage.getItem("user");
+      const saved = localStorage.getItem("user") || sessionStorage.getItem("user");
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
   });
-  const [token, setToken] = useState(() => localStorage.getItem("access_token"));
-  const [loading, setLoading] = useState(false);
+  const [token, setToken] = useState(() => getToken());
+  const [loading, setLoading] = useState(!!getToken());
 
   useEffect(() => {
-    if (token && !user) {
-      getCurrentUser()
-        .then((userData) => {
-          if (userData) setUser(userData);
-        })
-        .catch(() => {
-          // Token invalid
-        });
-    }
-  }, [token, user]);
+    let active = true;
+    if (!token) { setLoading(false); return; }
+    getCurrentUser().then((data) => { if (active) setUser(data); })
+      .catch(() => { if (active) { setUser(null); setToken(null); clearSession(); } })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [token]);
+
+  useEffect(() => {
+    const expired = () => { setUser(null); setToken(null); };
+    window.addEventListener("auth-expired", expired);
+    return () => window.removeEventListener("auth-expired", expired);
+  }, []);
 
   const handleLogin = async (credentials) => {
     setLoading(true);
@@ -58,8 +63,7 @@ export function AuthProvider({ children }) {
     } finally {
       setToken(null);
       setUser(null);
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("user");
+      clearSession();
     }
   };
 

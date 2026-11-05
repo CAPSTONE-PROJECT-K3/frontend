@@ -2,8 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Shield, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { forgotPassword, DUMMY_ACCOUNTS } from "../services/authService";
-import loginBg from "../assets/login-bg.jpg";
+import { forgotPassword } from "../services/authService";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -31,7 +30,7 @@ export default function LoginPage() {
       return;
     }
 
-    const result = await login({ email, password });
+    const result = await login({ email, password, remember: rememberMe });
     if (result.success) {
       const role = result.user?.role || "kontraktor";
       if (role === "admin") {
@@ -56,20 +55,12 @@ export default function LoginPage() {
       await forgotPassword(forgotEmail);
       setForgotSuccess(true);
       setForgotMsg("Tautan reset kata sandi telah dikirim ke email Anda.");
-    } catch {
-      setForgotSuccess(true);
-      setForgotMsg(
-        "Jika email terdaftar, instruksi pemulihan kata sandi telah dikirimkan ke email Anda."
-      );
+    } catch (err) {
+      setForgotSuccess(false);
+      setForgotMsg(err.response?.data?.message ?? "Permintaan reset gagal. Coba kembali.");
     } finally {
       setForgotLoading(false);
     }
-  };
-
-  const fillQuickAccount = (acc) => {
-    setEmail(acc.email);
-    setPassword(acc.password);
-    setErrorMsg("");
   };
 
   return (
@@ -255,29 +246,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Tombol Cepat Akun Dummy (Pilih role yang mau dicoba) */}
-          <div className="mt-8 pt-5 border-t border-slate-100">
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2.5">
-              Coba Akun Dummy (Sebelum Backend Siap):
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              {DUMMY_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  onClick={() => fillQuickAccount(acc)}
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-medium transition text-center truncate cursor-pointer"
-                  title={`Klik untuk mengisi ${acc.email}`}
-                >
-                  {acc.user.role === "kontraktor"
-                    ? "Kontraktor"
-                    : acc.user.role === "hse"
-                    ? "Tim HSE"
-                    : "Admin"}
-                </button>
-              ))}
-            </div>
-          </div>
+
         </div>
 
         {/* Footer Hak Cipta */}

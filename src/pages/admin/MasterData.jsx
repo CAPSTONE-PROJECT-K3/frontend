@@ -33,6 +33,7 @@ import Breadcrumb from "../../components/shared/Breadcrumb";
 
 const emptyContractor = {
   company_name: "",
+  password: "",
   category_id: "",
   npwp: "",
   pic_name: "",
@@ -48,74 +49,6 @@ const emptyCriterion = {
   description: "",
   is_active: true,
 };
-const demoContractors = [
-  {
-    contractor_id: 1,
-    company_name: "PT Mitra Energi Nusantara",
-    category_name: "Konstruksi & Fabrikasi",
-    pic_name: "Budi Santoso",
-    region: "Kalimantan Timur",
-    is_active: true,
-    current_qualification: { level: "A" },
-  },
-  {
-    contractor_id: 2,
-    company_name: "PT Karya Mandiri",
-    category_name: "Pemeliharaan",
-    pic_name: "Rina Putri",
-    region: "Kalimantan Selatan",
-    is_active: true,
-    current_qualification: null,
-  },
-];
-const demoAuditors = [
-  {
-    user_id: 5,
-    name: "Siti Rahma",
-    email: "siti.rahma@csms.test",
-    phone: "081355500111",
-    is_active: true,
-    active_assignments: 3,
-  },
-  {
-    user_id: 6,
-    name: "Hendra Wijaya",
-    email: "hendra@csms.test",
-    phone: "081234567890",
-    is_active: true,
-    active_assignments: 1,
-  },
-];
-const demoCriteria = [
-  {
-    criterion_id: 1,
-    name: "Kelengkapan HSE Plan",
-    evaluation_type: null,
-    description: "Kelengkapan bagian wajib HSE Plan",
-    is_active: true,
-  },
-  {
-    criterion_id: 2,
-    name: "Kesesuaian JSA",
-    evaluation_type: "HUMAN",
-    description: "Kesesuaian dengan standar SMK3",
-    is_active: true,
-  },
-];
-const demoTemplates = [
-  {
-    template_id: 7,
-    job_type_id: 1,
-    name: "Template Evaluasi Hot Work",
-    version: 2,
-    is_active: true,
-    total_criteria: 3,
-  },
-];
-const demoJobs = [
-  { job_type_id: 1, name: "Pekerjaan Panas (Hot Work)" },
-  { job_type_id: 2, name: "Konstruksi Sipil" },
-];
 
 function errorMessage(error) {
   return (
@@ -265,15 +198,10 @@ export function ContractorMaster() {
         getContractors({ limit: 50 }),
         getContractorCategories(),
       ]);
-      setRows(contractors.data.length ? contractors.data : demoContractors);
-      setCategories(
-        categoryList.data.length
-          ? categoryList.data
-          : [{ category_id: 1, name: "Konstruksi & Fabrikasi" }]
-      );
-    } catch {
-      setRows(demoContractors);
-      setCategories([{ category_id: 1, name: "Konstruksi & Fabrikasi" }]);
+      setRows(contractors.data);
+      setCategories(categoryList.data);
+    } catch (err) {
+      setError(err.response?.data?.message ?? err.message);
     } finally {
       setLoading(false);
     }
@@ -460,6 +388,7 @@ export function ContractorMaster() {
 
 function ContractorForm({ value, categories, onChange, onSubmit }) {
   const fields = [
+    ...(!value.isEdit ? [{ key: "password", label: "Password Akun PIC", type: "password", required: true }] : []),
     { key: "company_name", label: "Nama Perusahaan", type: "text", required: true },
     { key: "npwp", label: "NPWP", type: "text", required: true },
     { key: "pic_name", label: "Nama PIC", type: "text", required: true },
@@ -536,9 +465,9 @@ export function AuditorMaster() {
     setError("");
     try {
       const result = await getAuditors({ limit: 50 });
-      setRows(result.data.length ? result.data : demoAuditors);
-    } catch {
-      setRows(demoAuditors);
+      setRows(result.data);
+    } catch (err) {
+      setError(err.response?.data?.message ?? err.message);
     } finally {
       setLoading(false);
     }
@@ -699,16 +628,14 @@ export function RubricMaster() {
         getJobTypes(),
       ]);
       setCriteria(
-        criteriaResult.data.length ? criteriaResult.data : demoCriteria
+        criteriaResult.data
       );
       setTemplates(
-        templateResult.data.length ? templateResult.data : demoTemplates
+        templateResult.data
       );
-      setJobs(jobResult.data.length ? jobResult.data : demoJobs);
-    } catch {
-      setCriteria(demoCriteria);
-      setTemplates(demoTemplates);
-      setJobs(demoJobs);
+      setJobs(jobResult.data);
+    } catch (err) {
+      setError(err.response?.data?.message ?? err.message);
     } finally {
       setLoading(false);
     }
@@ -722,8 +649,10 @@ export function RubricMaster() {
     event.preventDefault();
     try {
       const payload = {
-        ...criterion,
+        name: criterion.name,
+        description: criterion.description || null,
         evaluation_type: criterion.evaluation_type || null,
+        ...(criterion.isEdit ? { is_active: criterion.is_active } : {}),
       };
       if (criterion.isEdit)
         await updateEvaluationCriterion(criterion.criterion_id, payload);

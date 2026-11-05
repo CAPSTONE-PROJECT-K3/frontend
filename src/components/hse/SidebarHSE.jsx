@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 const navigation = [
   { to: "/hse", label: "Dasbor", icon: LayoutDashboard },
   { to: "/hse/pengajuan", label: "Pengajuan CSMS", icon: FileText },
+  { to: "/hse/pengajuan/ai", label: "Penilaian AI", icon: ClipboardList },
   { to: "/hse/riwayat", label: "Riwayat Evaluasi", icon: ClipboardList },
   { to: "/hse/notifikasi", label: "Notifikasi", icon: Bell },
   { to: "/hse/profil", label: "Profil", icon: User },
@@ -12,7 +13,7 @@ const navigation = [
 
 export default function SidebarHSE({ mobile = false, onClose }) {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
 
   const handleLogout = async () => {
     await logout();
@@ -34,7 +35,7 @@ export default function SidebarHSE({ mobile = false, onClose }) {
         ))}
       </nav>
       <div className="mx-3 border-t border-white/10 py-3">
-        <div className="mb-3 flex items-center gap-2"><div className="grid h-7 w-7 place-items-center rounded-full bg-slate-600 text-[9px] font-bold text-white">HW</div><div><p className="text-[10px] font-semibold text-white">Hendra Wijaya</p><p className="text-[9px] text-slate-500">Ahli Lapangan K3LL</p></div></div>
+        <div className="mb-3 flex items-center gap-2"><div className="grid h-7 w-7 place-items-center rounded-full bg-slate-600 text-[9px] font-bold text-white">{user?.name?.slice(0, 2).toUpperCase()}</div><div><p className="text-[10px] font-semibold text-white">{user?.name}</p><p className="text-[9px] text-slate-500">Ahli Lapangan K3LL</p></div></div>
         <button type="button" onClick={handleLogout} className="flex items-center gap-2 text-[10px] text-slate-400 hover:text-red-300 cursor-pointer"><LogOut className="h-3.5 w-3.5" /> Keluar Sistem</button>
       </div>
     </aside>

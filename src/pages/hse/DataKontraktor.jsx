@@ -1,14 +1,1 @@
-import { Building2, Search, UserRoundCheck } from "lucide-react";
-import StatusBadge from "../../components/shared/StatusBadge";
-
-const contractors = [
-  ["PT Andalan Konstruksi", "Konstruksi & Pemeliharaan", "Dimas Pratama", "87", "Terkualifikasi", "success"],
-  ["PT Borneo Jaya", "Sipil & Infrastruktur", "Nadia Putri", "72", "Perlu Pembaruan", "warning"],
-  ["PT Pilar Energi", "Mekanikal & Elektrikal", "Salwa Anjani", "91", "Terkualifikasi", "success"],
-  ["PT Karya Nusantara", "Inspeksi Industri", "Rama Wijaya", "58", "Belum Memenuhi", "danger"],
-];
-
-export default function DataKontraktor() {
-  return <main className="space-y-5 p-4 lg:p-8"><div className="grid gap-4 sm:grid-cols-3"><Summary icon={Building2} value="142" label="Kontraktor Terdaftar" tone="blue" /><Summary icon={UserRoundCheck} value="108" label="Terkualifikasi Aktif" tone="emerald" /><Summary icon={Building2} value="16" label="Perlu Evaluasi Ulang" tone="amber" /></div><section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"><div className="flex flex-col justify-between gap-3 border-b border-slate-100 p-5 md:flex-row md:items-center"><div><h2 className="font-bold text-slate-800">Direktori Kontraktor</h2><p className="mt-1 text-xs text-slate-500">Data kualifikasi dan PIC perusahaan terdaftar.</p></div><label className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-xs outline-none focus:border-emerald-500 md:w-60" placeholder="Cari kontraktor" /></label></div><div className="overflow-x-auto"><table className="w-full min-w-[700px] text-sm"><thead className="bg-slate-50 text-left text-[11px] uppercase tracking-wide text-slate-500"><tr><th className="px-5 py-3">Perusahaan</th><th className="px-5 py-3">Bidang Usaha</th><th className="px-5 py-3">PIC</th><th className="px-5 py-3">Skor Terakhir</th><th className="px-5 py-3">Status Kualifikasi</th></tr></thead><tbody className="divide-y divide-slate-100">{contractors.map(([name, field, pic, score, status, variant]) => <tr key={name} className="hover:bg-slate-50"><td className="px-5 py-4 font-semibold text-slate-800">{name}</td><td className="px-5 py-4 text-slate-600">{field}</td><td className="px-5 py-4 text-slate-600">{pic}</td><td className="px-5 py-4 font-bold text-slate-700">{score}/100</td><td className="px-5 py-4"><StatusBadge variant={variant}>{status}</StatusBadge></td></tr>)}</tbody></table></div></section></main>;
-}
-function Summary({ icon: Icon, value, label, tone }) { return <article className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><div><p className="text-2xl font-bold text-slate-800">{value}</p><p className="mt-1 text-xs font-semibold text-slate-500">{label}</p></div><div className={`rounded-lg p-3 ${tone === "emerald" ? "bg-emerald-50 text-emerald-600" : tone === "amber" ? "bg-amber-50 text-amber-600" : "bg-blue-50 text-blue-600"}`}><Icon className="h-5 w-5" /></div></article>; }
+export { default } from "./PengajuanCSMSHSE";

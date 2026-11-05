@@ -1,39 +1,76 @@
-import { AlertTriangle, Database, Download, FileText, ShieldCheck } from "lucide-react";
-import { useNavigate } from "react-router-dom";
-import StatusBadge from "../../components/shared/StatusBadge";
+import { useEffect, useState } from "react";
+import { useSearchParams, Link } from "react-router-dom";
 import { Bread } from "./PengajuanCSMSHSE";
-
-// Bentuk data ini disiapkan untuk respons API Sprint 3.
-const analysis = {
-  documentName: "Kebijakan K3LL Perusahaan.pdf",
-  comparedDocuments: 15,
-  findings: [
-    { text: "Kontraktor wajib menjamin seluruh personil di lapangan dibekali APD standar...", source: "PT Barata Nusantara - Kebijakan K3LL 2024.pdf", similarity: 8, risk: "RENDAH" },
-    { text: "Prosedur tanggap darurat disusun mengikuti standar regulasi Kemenaker...", source: "PT Tripatra - SOP Evakuasi.pdf", similarity: 5, risk: "RENDAH" },
-    { text: "Laporan bulanan kualifikasi keselamatan wajib disetor sebelum tanggal 5...", source: "Regulasi Internal Pertamina K3LL.pdf", similarity: 3, risk: "RENDAH" },
-  ],
-};
-
-function getRisk(score) {
-  if (score >= 50) return { label: "TINGGI", variant: "danger", recommendation: "Tahan proses dan periksa substansi serta sumber dokumen." };
-  if (score >= 25) return { label: "SEDANG", variant: "warning", recommendation: "Tinjau bagian terindikasi sebelum melanjutkan penilaian." };
-  return { label: "RENDAH", variant: "success", recommendation: "Tinjau bagian terindikasi sebagai konteks; data simulasi bukan dasar keputusan final." };
-}
+import { getDocumentChecklist } from "../../services/submissionService";
+import { getDocumentVersions } from "../../services/documentService";
+import { getPlagiarismChecks, getPlagiarismCheck, triggerPlagiarismCheck } from "../../services/aiService";
 
 export default function DeteksiPlagiarisme() {
-  const navigate = useNavigate();
-  const score = analysis.findings.reduce((total, item) => total + item.similarity, 0);
-  const risk = getRisk(score);
-  const downloadReport = () => {
-    const report = ["LAPORAN SIMULASI DETEKSI PLAGIARISME CSMS", `Dokumen: ${analysis.documentName}`, `Skor kemiripan simulasi: ${score}%`, `Tingkat risiko simulasi: ${risk.label}`, `Sumber pembanding simulasi: ${analysis.comparedDocuments} dokumen`, "", "TEMUAN:", ...analysis.findings.map((item, index) => `${index + 1}. ${item.similarity}% | ${item.risk} | ${item.source}\n   ${item.text}`), "", `Rekomendasi: ${risk.recommendation}`, "Catatan: Laporan ini berasal dari data simulasi frontend."].join("\n");
-    const url = URL.createObjectURL(new Blob([report], { type: "text/plain;charset=utf-8" }));
-    const link = document.createElement("a"); link.href = url; link.download = "laporan-simulasi-plagiarisme-csms.txt"; link.click(); URL.revokeObjectURL(url);
-  };
-  return <main className="space-y-5 p-5 lg:p-6"><Bread items={["Beranda", "Pengajuan CSMS", "Detail Pengajuan", "Preview Dokumen", "Deteksi Plagiarisme"]} />
-    <section className="flex gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800"><AlertTriangle className="h-4 w-4 shrink-0" /><p><b>Data simulasi frontend.</b> Nilai ini hanya panduan peninjauan Tim Safety/HSE, bukan hasil pemeriksaan dokumen sebenarnya.</p></section>
-    <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[["SIMILARITY SCORE", `${score}%`, "Akumulasi temuan simulasi", FileText], ["BAGIAN TERINDIKASI", `${analysis.findings.length} Bagian`, "Perlu ditinjau sebagai konteks", FileText], ["SUMBER PEMBANDING", `${analysis.comparedDocuments} Dokumen`, "Basis data simulasi", Database], ["TINGKAT RISIKO", risk.label, "Berdasarkan skor simulasi", ShieldCheck]].map(([label, value, note, Icon]) => <div key={label} className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-[9px] text-slate-500">{label}</p><div className="mt-2 flex items-center justify-between"><p className="text-xl font-bold text-slate-800">{value}</p><Icon className="h-5 text-emerald-500" /></div><p className="mt-1 text-[9px] text-slate-500">{note}</p></div>)}</section>
-    <section className="rounded-xl border border-slate-200 bg-white p-4"><h2 className="text-xs font-bold text-slate-800">Panduan Tindak Lanjut Tim Safety/HSE</h2><p className="mt-3 text-[10px] leading-relaxed text-slate-600">Skor kemiripan simulasi berjumlah <b>{score}%</b> dari {analysis.findings.length} bagian. <b>Rekomendasi:</b> {risk.recommendation}</p></section>
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white p-4"><h2 className="mb-1 text-xs font-bold text-slate-800">Detail Teks Terindikasi</h2><p className="mb-4 text-[10px] text-slate-500">Bandingkan teks dan sumber sebelum memberi catatan verifikasi dokumen.</p><div className="overflow-x-auto"><table className="w-full min-w-[650px] text-left text-[10px]"><thead className="bg-slate-50 text-slate-500"><tr><th className="p-3">No</th><th>Teks Terindikasi</th><th>Sumber Pembanding</th><th>Persentase</th><th>Tingkat Risiko</th></tr></thead><tbody>{analysis.findings.map((item, index) => <tr key={item.source} className="border-b border-slate-100"><td className="p-3">{index + 1}</td><td className="p-3 text-slate-600">{item.text}</td><td className="p-3 font-semibold text-blue-600">{item.source}</td><td className="p-3 font-semibold">{item.similarity}%</td><td className="p-3"><StatusBadge variant={getRisk(item.similarity).variant}>{item.risk}</StatusBadge></td></tr>)}</tbody></table></div></section>
-    <div className="flex flex-wrap justify-between gap-2"><button type="button" onClick={() => navigate("/hse/pengajuan/preview")} className="rounded border border-slate-200 bg-white px-3 py-2 text-[10px] font-semibold text-slate-600">Kembali ke Preview</button><button type="button" onClick={downloadReport} className="inline-flex items-center gap-1.5 rounded bg-emerald-600 px-3 py-2 text-[10px] font-semibold text-white"><Download className="h-3.5 w-3.5" />Unduh Laporan Simulasi</button></div>
+  const [params] = useSearchParams();
+  const submissionId = params.get("submission_id");
+  const [documents, setDocuments] = useState([]);
+  const [checkId, setCheckId] = useState(null);
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    if (!submissionId) return;
+    setLoading(true);
+    Promise.all([getDocumentChecklist(submissionId), getPlagiarismChecks(submissionId)])
+      .then(([checklist, checks]) => {
+        if (active) setDocuments(checklist.items.filter((item) => item.submission_document?.latest_version).map((item) => ({
+          ...item, check: checks.items.find((check) => check.submission_document_id === item.submission_document.submission_document_id),
+        })));
+      }).catch((err) => { if (active) setError(err.response?.data?.message ?? err.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [submissionId]);
+  useEffect(() => {
+    if (!checkId) return;
+    let active = true;
+    let timer;
+    async function refresh() {
+      try {
+        const data = await getPlagiarismCheck(checkId);
+        if (!active) return;
+        setResult(data);
+        if (["PENDING", "PROCESSING"].includes(data.status)) timer = setTimeout(refresh, 3000);
+      } catch (err) { if (active) setError(err.response?.data?.message ?? err.message); }
+    }
+    refresh();
+    return () => { active = false; clearTimeout(timer); };
+  }, [checkId]);
+  async function run(item) {
+    setError(""); setLoading(true); setResult(null); setCheckId(null);
+    try {
+      if (item.check) { setCheckId(item.check.plagiarism_check_id); return; }
+      const { data } = await getDocumentVersions(item.submission_document.submission_document_id);
+      const version = data.reduce((latest, row) => !latest || row.version_no > latest.version_no ? row : latest, null);
+      if (!version) throw new Error("Versi dokumen tidak tersedia.");
+      const check = await triggerPlagiarismCheck(version.version_id);
+      setDocuments((rows) => rows.map((row) => row.document_type_id === item.document_type_id ? { ...row, check } : row));
+      setCheckId(check.plagiarism_check_id);
+    } catch (err) { setError(err.response?.data?.message ?? err.message); }
+    finally { setLoading(false); }
+  }
+  return <main className="space-y-5 p-5 lg:p-8">
+    <Bread items={["Beranda", "Deteksi Plagiarisme"]} />
+    <h1 className="text-lg font-bold">Deteksi Plagiarisme</h1>
+    <Link className="text-indigo-600" to="/hse/pengajuan/ai">Pilih pengajuan di Penilaian AI</Link>
+    <p>Hasil kemiripan membantu peninjauan petugas dan bukan keputusan akhir plagiarisme.</p>
+    {error && <p role="alert" className="text-red-600">{error}</p>}
+    {loading && <p role="status">Memuat…</p>}
+    {submissionId && !loading && !documents.length && <p>Belum ada dokumen yang diunggah.</p>}
+    {documents.map((item) => <section key={item.document_type_id} className="flex justify-between rounded-xl bg-white p-4">
+      <span>{item.name} — {item.submission_document.latest_version.file_name}</span>
+      <button className="text-indigo-600 disabled:opacity-50" disabled={loading || ["PENDING", "PROCESSING"].includes(result?.status)} onClick={() => run(item)}>{item.check ? "Lihat Pemeriksaan" : "Periksa Dokumen"}</button>
+    </section>)}
+    {result && <section className="space-y-3 rounded-xl bg-white p-5" aria-live="polite">
+      <h2 className="font-bold">Status: {result.status}</h2>
+      {result.status === "COMPLETED" && <><p>Skor kemiripan: {result.similarity_score}%</p><p>{result.is_risk_flagged ? "Perlu peninjauan risiko" : "Di bawah ambang risiko"}</p></>}
+      <p>{result.result_summary}</p>
+      {result.matched && <p>Pembanding: {result.matched.contractor_name} / {result.matched.submission_no}</p>}
+    </section>}
   </main>;
 }

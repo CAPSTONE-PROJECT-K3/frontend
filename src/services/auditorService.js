@@ -1,8 +1,8 @@
 import api from "./api";
-import { unwrap, unwrapList } from "./response";
+import { unwrap, loadAllPages } from "./response";
 
 export async function getAuditors(params = {}) {
-  return unwrapList(await api.get("/auditors", { params }));
+  return loadAllPages((query) => api.get("/auditors", { params: query }), params);
 }
 
 export async function createAuditor(payload) {

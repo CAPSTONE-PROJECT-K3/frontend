@@ -122,7 +122,7 @@ export default function SidebarKontraktor({
               <div className="flex items-center gap-2 mb-2 px-1">
                 <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
                   <img
-                    src="https://ui-avatars.com/api/?name=PT+Maju&background=0D8ABC&color=fff&size=64"
+                    src={`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#0D8ABC"/></svg>`)}`}
                     alt="Avatar"
                     className="w-full h-full object-cover"
                   />
@@ -148,7 +148,7 @@ export default function SidebarKontraktor({
             <>
               <div className="w-8 h-8 rounded-full overflow-hidden">
                 <img
-                  src="https://ui-avatars.com/api/?name=PT+Maju&background=0D8ABC&color=fff&size=64"
+                  src={`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#0D8ABC"/></svg>`)}`}
                   alt="Avatar"
                   className="w-full h-full object-cover"
                 />

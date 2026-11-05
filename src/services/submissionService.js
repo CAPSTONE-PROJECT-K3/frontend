@@ -22,7 +22,7 @@ export async function getDocumentChecklist(id) {
 }
 
 export async function submitSubmission(id) {
-  return unwrap(await api.put(`/submissions/${id}/submit`));
+  return unwrap(await api.post(`/submissions/${id}/submit`));
 }
 
 export async function getSubmissionStatusHistory(id) {

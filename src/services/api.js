@@ -1,7 +1,7 @@
 import axios from "axios";
+import { getToken, clearSession } from "./session";
 
 const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
-const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
 
 const api = axios.create({
   baseURL: apiUrl,
@@ -10,7 +10,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("access_token");
+  const token = getToken();
 
   if (token) config.headers.Authorization = `Bearer ${token}`;
 
@@ -20,15 +20,13 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) localStorage.removeItem("access_token");
+    const fields = error.response?.data?.errors;
+    if (Array.isArray(fields) && fields.length) {
+      error.response.data.message = fields.map((item) => item.message).join(" ");
+    }
+    if (error.response?.status === 401) { clearSession(); window.dispatchEvent(new Event("auth-expired")); }
     return Promise.reject(error);
   },
 );
-
-export async function initializeSanctum() {
-  await axios.get(`${backendUrl}/sanctum/csrf-cookie`, {
-    withCredentials: true,
-  });
-}
 
 export default api;

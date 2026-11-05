@@ -1,21 +1,2 @@
-import { BellRing, Check, FileText, RefreshCw } from "lucide-react";
-import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Bread } from "./PengajuanCSMSHSE";
-
-const initialNotices = [
-  { id: 1, category: "Pengajuan", title: "Pengajuan Baru Diterima", content: "PT Karya Mandiri Sejahtera telah mengajukan kualifikasi CSMS baru.", time: "2 jam lalu", icon: FileText, unread: true, target: "/hse/pengajuan" },
-  { id: 2, category: "Pengajuan", title: "Revisi Dokumen Diterima", content: "Revisi SOP Penanganan Limbah B3 telah diunggah untuk ditinjau.", time: "4 jam lalu", icon: RefreshCw, unread: true, target: "/hse/pengajuan/detail" },
-  { id: 3, category: "Evaluasi", title: "Dokumen Perlu Diperiksa", content: "Dokumen pengajuan siap untuk evaluasi HSE.", time: "3 jam lalu", icon: Check, unread: true, target: "/hse/pengajuan/detail" },
-  { id: 4, category: "Evaluasi", title: "Permintaan Evaluasi Manual", content: "Evaluasi manual diperlukan setelah proses AI selesai.", time: "5 jam lalu", icon: BellRing, unread: true, target: "/hse/pengajuan/manual" },
-  { id: 5, category: "Keputusan", title: "Hasil Evaluasi Dikirim", content: "Hasil evaluasi telah dikirim ke Admin untuk persetujuan.", time: "1 hari lalu", icon: Check, unread: false, target: "/hse/riwayat" },
-  { id: 6, category: "Sistem", title: "Keputusan Admin: Disetujui", content: "Pengajuan telah disetujui berdasarkan hasil evaluasi.", time: "2 hari lalu", icon: BellRing, unread: false, target: "/hse/riwayat" },
-];
-const tabs = ["Semua", "Belum Dibaca", "Pengajuan", "Evaluasi", "Keputusan", "Sistem"];
-export default function NotifikasiHSE() {
-  const navigate = useNavigate(); const [notices, setNotices] = useState(initialNotices); const [active, setActive] = useState("Semua");
-  const visible = useMemo(() => notices.filter((item) => active === "Semua" || (active === "Belum Dibaca" ? item.unread : item.category === active)), [active, notices]);
-  const count = (tab) => tab === "Semua" ? notices.length : tab === "Belum Dibaca" ? notices.filter((item) => item.unread).length : notices.filter((item) => item.category === tab).length;
-  const openNotice = (item) => { setNotices((old) => old.map((notice) => notice.id === item.id ? { ...notice, unread: false } : notice)); navigate(item.target); };
-  return <main className="space-y-5 p-5 lg:p-6"><Bread items={["Beranda", "Notifikasi"]} /><div className="flex items-center justify-between"><h2 className="text-lg font-bold text-slate-800">Pusat Notifikasi</h2><button type="button" onClick={() => setNotices((old) => old.map((item) => ({ ...item, unread: false })))} className="text-[10px] font-semibold text-blue-600">Tandai Semua Dibaca</button></div><div className="flex flex-wrap gap-2">{tabs.map((tab) => <button type="button" key={tab} onClick={() => setActive(tab)} className={`rounded-full border px-3 py-1.5 text-[10px] font-semibold ${active === tab ? "border-[#121e35] bg-[#121e35] text-white" : "border-slate-200 bg-white text-slate-600"}`}>{tab} <span className={active === tab ? "ml-1 rounded bg-emerald-500 px-1" : "ml-1"}>{count(tab)}</span></button>)}</div><section className="space-y-2">{visible.length ? visible.map((item) => { const Icon = item.icon; return <article key={item.id} className={`flex gap-3 rounded-xl border p-3 ${item.unread ? "border-blue-500 bg-white" : "border-slate-200 bg-white"}`}><div className="mt-1 rounded-lg bg-slate-50 p-2 text-blue-500"><Icon className="h-4 w-4" /></div><div className="flex-1"><div className="flex justify-between gap-3"><h3 className="text-xs font-bold text-slate-800">{item.title}</h3><span className="text-[9px] text-slate-400">{item.time}</span></div><p className="mt-1 text-[10px] leading-relaxed text-slate-500">{item.content}</p><div className="mt-2 text-[10px]"><button type="button" onClick={() => openNotice(item)} className="font-semibold text-blue-600">Lihat Rincian Detail</button>{item.unread && <><span className="mx-2 text-slate-200">|</span><button type="button" onClick={() => setNotices((old) => old.map((notice) => notice.id === item.id ? { ...notice, unread: false } : notice))} className="text-slate-400">Tandai Sudah Dibaca</button></>}</div></div>{item.unread && <span className="mt-5 h-1.5 w-1.5 rounded-full bg-blue-500" />}</article>; }) : <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500">Tidak ada notifikasi pada kategori ini.</p>}</section></main>;
-}
+import Notifications from "../../components/shared/Notifications";
+export default function NotifikasiHSE() { return <Notifications hse />; }

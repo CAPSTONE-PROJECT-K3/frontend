@@ -1,8 +1,8 @@
 import api from "./api";
-import { unwrap, unwrapList } from "./response";
+import { unwrap, unwrapList, loadAllPages } from "./response";
 
 export async function getContractors(params = {}) {
-  return unwrapList(await api.get("/contractors", { params }));
+  return loadAllPages((query) => api.get("/contractors", { params: query }), params);
 }
 
 export async function getContractor(id) {

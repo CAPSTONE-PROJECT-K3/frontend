@@ -15,13 +15,14 @@ const items = [
   { to: "/admin/kontraktor", label: "Data Kontraktor", icon: Building2 },
   { to: "/admin/auditor", label: "Data Ahli Lapangan", icon: Users },
   { to: "/admin/audit-scoring", label: "Pengajuan CSMS", icon: FileCheck2 },
+  { to: "/admin/dokumen", label: "Persyaratan Dokumen", icon: ClipboardList },
   { to: "/admin/rubrik", label: "Rubrik Evaluasi", icon: ClipboardList },
   { to: "/admin/verifikasi", label: "Antrean Verifikasi", icon: ClipboardList },
 ];
 
 export default function SidebarAdmin({ mobile, onClose }) {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
 
   const handleLogout = async () => {
     await logout();
@@ -69,7 +70,7 @@ export default function SidebarAdmin({ mobile, onClose }) {
             SA
           </div>
           <div>
-            <p className="text-[10px] font-semibold text-white">Samsul</p>
+            <p className="text-[10px] font-semibold text-white">{user?.name}</p>
             <p className="text-[9px] text-slate-500">Super Admin</p>
           </div>
         </div>

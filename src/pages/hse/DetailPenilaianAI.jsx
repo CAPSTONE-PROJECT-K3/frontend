@@ -1,8 +1,7 @@
-﻿import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   CheckCircle2,
-  XCircle,
   Send,
   ThumbsUp,
   ThumbsDown,
@@ -14,7 +13,9 @@ import {
 } from "lucide-react";
 import { Bread } from "./PengajuanCSMSHSE";
 import {
-  mockAiEvaluationData,
+  getAiEvaluation,
+  rejectAiEvaluation,
+  startManualEvaluation,
   submitAiApproval,
 } from "../../services/aiService";
 
@@ -112,7 +113,7 @@ function ApprovalModal({ action, onConfirm, onCancel, loading }) {
               </h3>
               <p className={`text-xs mt-0.5 ${isApprove ? "text-emerald-700" : "text-red-700"}`}>
                 {isApprove
-                  ? "Hasil AI akan dikonfirmasi sebagai keputusan akhir"
+                  ? "Hasil AI akan disetujui sebagai bagian penilaian; keputusan akhir tetap terpisah"
                   : "Pengajuan akan dialihkan ke evaluasi manual"}
               </p>
             </div>
@@ -171,26 +172,48 @@ function SuccessToast({ message }) {
 
 export default function DetailPenilaianAI() {
   const navigate = useNavigate();
-  const data = mockAiEvaluationData;
+  const [params] = useSearchParams();
+  const id = params.get("evaluation_id");
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    setData(null); setError("");
+    if (!id) { setError("Pilih hasil dari halaman Penilaian AI."); return; }
+    getAiEvaluation(id).then((result) => { if (active) setData(result); })
+      .catch((err) => { if (active) setError(err.response?.data?.message ?? err.message); });
+    return () => { active = false; };
+  }, [id]);
   const [modal, setModal] = useState(null);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
-  const recStyle = getRecommendationStyle(data.recommendationLevel);
+  const recStyle = getRecommendationStyle(data?.recommendationLevel ?? "");
 
   async function handleConfirm(notes) {
     setLoading(true);
     try {
-      const result = await submitAiApproval(data.submissionId, modal, notes);
+      if (modal === "reject") {
+        const manual = await rejectAiEvaluation(data.evaluationId, notes);
+        navigate(`/hse/pengajuan/manual?evaluation_id=${manual.evaluation_id}`);
+        return;
+      }
+      const result = await submitAiApproval(data.evaluationId, notes);
       setModal(null);
       setToast(result.message);
       setTimeout(() => { setToast(null); navigate("/hse/pengajuan"); }, 2500);
+    } catch (err) {
+      setError(err.response?.data?.message ?? err.message);
+      setModal(null);
     } finally {
       setLoading(false);
     }
   }
 
+  if (!data) return <main className="p-8"><p role="status">{error || "Memuat hasil AI…"}</p></main>;
+
   return (
     <main className="space-y-5 p-5 lg:p-8">
+      {error && <p role="alert" className="text-red-600">{error}</p>}
       <Bread items={["Beranda", "Penilaian AI", `Hasil #${data.submissionId}`]} />
 
       <div>
@@ -198,6 +221,7 @@ export default function DetailPenilaianAI() {
         <p className="text-xs text-slate-500 mt-0.5">Scoring terperinci bertenaga AI beserta rekomendasi keselamatan kerja</p>
       </div>
 
+      {data.rejectionNote && <p className="text-red-700">Alasan penolakan: {data.rejectionNote}</p>}
       {/* Company Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
         <div>
@@ -277,23 +301,25 @@ export default function DetailPenilaianAI() {
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
         <button
           type="button"
-          onClick={() => navigate("/hse/pengajuan/manual")}
+          disabled={loading}
+          onClick={async () => {
+            setLoading(true); setError("");
+            try {
+              const manual = await startManualEvaluation(data.evaluationId);
+              navigate(`/hse/pengajuan/manual?evaluation_id=${manual.evaluation_id}`);
+            } catch (err) { setError(err.response?.data?.message ?? err.message); }
+            finally { setLoading(false); }
+          }}
           className="flex items-center gap-2 rounded-lg border border-slate-300 px-5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
         >
           <Send className="h-3.5 w-3.5" />
           Kirim ke Evaluasi Manual
         </button>
         <div className="flex gap-3">
+          <button type="button" disabled={data.status !== "DRAFT" || loading} onClick={() => setModal("reject")} className="rounded-lg border border-red-300 px-5 py-2.5 text-xs font-semibold text-red-600 disabled:opacity-50">Tolak Hasil AI</button>
           <button
             type="button"
-            onClick={() => setModal("reject")}
-            className="flex items-center gap-2 rounded-lg border border-red-300 px-5 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors"
-          >
-            <XCircle className="h-3.5 w-3.5" />
-            Tolak Hasil AI
-          </button>
-          <button
-            type="button"
+            disabled={data.status !== "DRAFT" || loading}
             onClick={() => setModal("approve")}
             className="flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 transition-colors shadow-sm"
           >

@@ -1,3 +1,4 @@
+import { useAuth } from "../../context/AuthContext";
 import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Menu, Bell } from "lucide-react";
@@ -41,7 +42,9 @@ const pageMeta = {
 };
 export default function LayoutKontraktor() {
   const location = useLocation();
-  const meta = pageMeta[location.pathname] || pageMeta["/"];
+  const { user } = useAuth();
+  const meta = { ...(pageMeta[location.pathname] || pageMeta["/"]) };
+  if (location.pathname === "/") meta.title = `Selamat Datang, ${user?.company || user?.name || ""}`;
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileNotifOpen, setMobileNotifOpen] = useState(false);

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/shared/ProtectedRoute";
+import ResetPassword from "./pages/ResetPassword";
 import LoginPage from "./pages/LoginPage";
 import LayoutKontraktor from "./layouts/kontraktor/LayoutKontraktor";
 import DashboardKontraktor from "./pages/kontraktor/DashboardKontraktor";
@@ -25,6 +26,7 @@ import ProfilHSE from "./pages/hse/ProfilHSE";
 import LayoutAdmin from "./layouts/admin/LayoutAdmin";
 import { AuditorMaster, ContractorMaster, RubricMaster } from "./pages/admin/MasterData";
 import VerificationQueue from "./pages/admin/VerificationQueue";
+import DocumentSetup from "./pages/admin/DocumentSetup";
 import AuditScoring from "./pages/admin/AuditScoring";
 
 export default function App() {
@@ -34,6 +36,7 @@ export default function App() {
         <Routes>
           {/* Public Route */}
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
 
           {/* Protected Route Kontraktor */}
           <Route element={<ProtectedRoute allowedRoles={["kontraktor"]} />}>
@@ -71,6 +74,7 @@ export default function App() {
               <Route index element={<Navigate to="kontraktor" replace />} />
               <Route path="kontraktor" element={<ContractorMaster />} />
               <Route path="auditor" element={<AuditorMaster />} />
+              <Route path="dokumen" element={<DocumentSetup />} />
               <Route path="rubrik" element={<RubricMaster />} />
               <Route path="verifikasi" element={<VerificationQueue />} />
               <Route path="audit-scoring" element={<AuditScoring />} />

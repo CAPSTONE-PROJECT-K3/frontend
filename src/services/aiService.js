@@ -1,166 +1,57 @@
 import api from "./api";
+import { unwrap } from "./response";
 
-/**
- * Service untuk memproses dokumen via AI Microservice
- * (Auto-scoring K3LL & Deteksi Plagiarisme Dokumen)
- */
-
-// Data mock realistis sesuai format Sprint 3 & Figma
-export const mockAiEvaluationData = {
-  submissionId: "CSMS-2026-024",
-  companyName: "PT Karya Mandiri Sejahtera",
-  evaluatedAt: "04 Feb 2026, 14:25 WIB",
-  confidenceRate: 92,
-  totalScore: 82,
-  recommendationLevel: "Lulus Bersyarat (Madya)",
-  recommendationNote:
-    "Kontraktor memenuhi kelayakan K3LL standar, namun diperlukan peninjauan manual khusus pada dokumen Manajemen Risiko sebelum diterbitkannya persetujuan kerja final.",
-  aspects: [
-    {
-      key: "kelengkapan",
-      title: "KELENGKAPAN DOKUMEN",
-      score: 95,
-      status: "Sangat Lengkap",
-      description:
-        "Seluruh berkas wajib (5 dari 6) berhasil terverifikasi otomatis dengan validitas tinggi.",
-    },
-    {
-      key: "kepatuhan",
-      title: "KEPATUHAN REGULASI",
-      score: 88,
-      status: "Sesuai Standar",
-      description:
-        "Kebijakan K3LL dan Surat AK3U sesuai dengan ketentuan Kemenaker & ESDM RI.",
-    },
-    {
-      key: "keselamatan",
-      title: "RIWAYAT KESELAMATAN",
-      score: 90,
-      status: "Sangat Aman",
-      description:
-        "Laporan statistik menunjukkan Zero Accident (Nihil Kecelakaan Kerja) dalam 3 tahun terakhir.",
-    },
-    {
-      key: "teknis",
-      title: "KAPASITAS TEKNIS K3LL",
-      score: 72,
-      status: "Cukup Memadai",
-      description:
-        "Penyediaan APD lengkap, namun detail spesifikasi teknis masker respirator kurang lengkap.",
-    },
-    {
-      key: "risiko",
-      title: "MANAJEMEN RISIKO",
-      score: 65,
-      status: "Butuh Review",
-      description:
-        "SOP kerja panas terdeteksi belum diperbarui untuk mitigasi tanggap darurat terbaru.",
-    },
-  ],
-  findings: [
-    {
-      id: 1,
-      type: "critical",
-      text: "SOP kerja panas teridentifikasi belum mencakup revisi regulasi tanggap darurat tahun 2025.",
-    },
-    {
-      id: 2,
-      type: "success",
-      text: "Sertifikasi Ahli K3 Umum (AK3U) atas nama personil terverifikasi sah dan aktif hingga 2028.",
-    },
-    {
-      id: 3,
-      type: "success",
-      text: "Data statistik kecelakaan kerja 3 tahun tervalidasi nihil kejadian kecelakaan fatal.",
-    },
-  ],
-  estimates: {
-    aiScore: "82.0 / 100",
-    manualTarget: "-- / 100",
-  },
-};
-
-export const mockPlagiarismData = {
-  documentName: "Kebijakan K3LL Perusahaan.pdf",
-  similarityScore: "12%",
-  riskLevel: "RENDAH",
-  riskNote: "Risiko Sangat Rendah",
-  flaggedSectionsCount: "3 Bagian",
-  flaggedSectionsDesc: "Teks umum deskriptif regulasi",
-  comparisonSourcesCount: "15 Dokumen",
-  comparisonSourcesDesc: "Basis data CSMS internal",
-  summary:
-    "Berdasarkan hasil pemindaian sistem AI CSMS Portal, dokumen Kebijakan K3LL Perusahaan.pdf terindikasi orisinal dengan total skor kecocokan hanya sebesar 12%. Temuan kecocokan teks hanya terjadi pada bagian pencantuman nama dasar undang-undang Kemenaker RI serta beberapa standard baku format penulisan operasional migas yang memang bersifat umum (templat standar). Tidak ditemukan indikasi penjiplakan substantif ataupun pemalsuan data dari perusahaan kontraktor lain. Dokumen dinyatakan Lolos Validitas Substansi AI dan sangat layak dilanjutkan untuk proses penilaian manual oleh HS Specialist.",
-  findings: [
-    {
-      id: 1,
-      text: '"Kontraktor wajib menjamin seluruh personil di lapangan dibekali APD stan..."',
-      source: "PT Barata Nusantara - Kebijakan K3LL 2024.pdf",
-      percentage: "8%",
-      risk: "RENDAH",
-    },
-    {
-      id: 2,
-      text: '"Prosedur tanggap darurat disusun mengikuti standar regulasi Kemenaker..."',
-      source: "PT Tripatra - SOP Evakuasi.pdf",
-      percentage: "5%",
-      risk: "RENDAH",
-    },
-    {
-      id: 3,
-      text: '"Laporan bulanan kualifikasi keselamatan wajib disetor sebelum tanggal 5..."',
-      source: "Regulasi Internal Pertamina K3LL.pdf",
-      percentage: "3%",
-      risk: "RENDAH",
-    },
-  ],
-};
-
-/**
- * Trigger pemrosesan auto-scoring AI
- */
-export async function triggerAiEvaluation(submissionId = "CSMS-2026-024") {
-  try {
-    const response = await api.post(`/ai/evaluate`, { submission_id: submissionId });
-    return response.data;
-  } catch (err) {
-    // Fallback data teruji tanpa error jika backend belum menyala
-    console.warn("Backend AI microservice offline, menggunakan data representatif:", err?.message);
-    return mockAiEvaluationData;
-  }
+export async function triggerAiEvaluation(submissionId) {
+  return unwrap(await api.post(`/submissions/${submissionId}/evaluations/ai`));
 }
 
-/**
- * Trigger pemrosesan deteksi plagiarisme
- */
-export async function triggerPlagiarismCheck(documentId = "DOC-001") {
-  try {
-    const response = await api.post(`/ai/plagiarism`, { document_id: documentId });
-    return response.data;
-  } catch (err) {
-    console.warn("Backend AI plagiarism service offline, menggunakan data representatif:", err?.message);
-    return mockPlagiarismData;
-  }
+export async function getAiEvaluations(submissionId) {
+  return unwrap(await api.get(`/submissions/${submissionId}/evaluations`));
 }
 
-/**
- * Submit keputusan approval rekomendasi AI
- */
-export async function submitAiApproval(submissionId, action, notes = "") {
-  try {
-    const response = await api.post(`/submissions/${submissionId}/ai-approval`, {
-      action,
-      notes,
-    });
-    return response.data;
-  } catch (err) {
-    console.warn("Approval backend offline, simulasi respons sukses:", err?.message);
-    return {
-      status: "success",
-      message:
-        action === "approve"
-          ? "Rekomendasi AI berhasil disetujui!"
-          : "Hasil AI berhasil ditolak dan dialihkan ke evaluasi manual.",
-    };
-  }
+export async function getAiEvaluation(id) {
+  const result = unwrap(await api.get(`/evaluations/${id}`));
+  return {
+    evaluationId: result.evaluation_id,
+    submissionId: result.submission_id,
+    status: result.rejected_at ? "REJECTED" : result.status,
+    rejectionNote: result.rejection_note,
+    companyName: `Pengajuan #${result.submission_id}`,
+    evaluatedAt: result.evaluated_at ?? "Menunggu persetujuan auditor",
+    confidenceRate: result.confidence == null ? "—" : Math.round(result.confidence * 100),
+    totalScore: result.score,
+    recommendationLevel: result.rejected_at ? "Hasil AI Ditolak" : result.status === "DRAFT" ? "Menunggu Review" : "Sudah Direview",
+    recommendationNote: result.recommendation ?? "Belum ada rekomendasi",
+    aspects: result.details.map((item) => ({
+      key: item.criterion_id, title: item.name, score: item.score,
+      status: item.risk_flag ?? "—", description: item.note,
+    })),
+    findings: result.details.filter((item) => item.risk_flag && !["NONE", "LOW"].includes(item.risk_flag))
+      .map((item) => ({ id: item.criterion_id, type: "critical", text: item.note })),
+    estimates: { aiScore: `${result.score} / 100`, manualTarget: "— / 100" },
+  };
+}
+
+export async function triggerPlagiarismCheck(versionId) {
+  return unwrap(await api.post("/plagiarism-checks", { version_id: versionId }));
+}
+
+export async function getPlagiarismCheck(id) {
+  return unwrap(await api.get(`/plagiarism-checks/${id}`));
+}
+
+export async function getPlagiarismChecks(submissionId) {
+  return unwrap(await api.get(`/submissions/${submissionId}/plagiarism-checks`));
+}
+
+export async function submitAiApproval(evaluationId, notes = "") {
+  return (await api.put(`/evaluations/${evaluationId}/approve`, { note: notes })).data;
+}
+
+export async function rejectAiEvaluation(evaluationId, note) {
+  return unwrap(await api.put(`/evaluations/${evaluationId}/reject`, { note }));
+}
+
+export async function startManualEvaluation(evaluationId) {
+  return unwrap(await api.post(`/evaluations/${evaluationId}/manual`));
 }

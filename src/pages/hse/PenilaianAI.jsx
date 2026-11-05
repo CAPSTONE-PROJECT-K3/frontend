@@ -1,6 +1,51 @@
-import { CheckCircle2, LoaderCircle, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bread } from "./PengajuanCSMSHSE";
-const initialRows = [["PT Barata Nusantara", "CSMS-2026-024", "100%", "Belum Dinilai", "-"], ["PT Elnusa Perkasa", "CSMS-2026-023", "90%", "AI Selesai", "89"], ["PT Waskita Karya", "CSMS-2026-021", "100%", "AI Selesai", "88"]];
-export default function PenilaianAI() { const navigate = useNavigate(); const [rows, setRows] = useState(initialRows); const [running, setRunning] = useState(null); useEffect(() => { if (!running) return undefined; const timer = window.setTimeout(() => { setRows((old) => old.map((row) => row[1] === running ? [row[0], row[1], row[2], "Selesai di sesi ini", "—"] : row)); setRunning(null); }, 1400); return () => window.clearTimeout(timer); }, [running]); return <main className="space-y-5 p-5 lg:p-8"><Bread items={["Beranda", "Penilaian AI"]} /><section className="flex gap-4 rounded-xl border border-indigo-300 bg-indigo-100 p-5"><div className="rounded-lg bg-white p-2.5 text-indigo-600"><Sparkles className="h-5 w-5" /></div><div><h2 className="text-base font-bold text-indigo-900">Sistem Penilaian Kecerdasan Buatan</h2><p className="mt-1 text-xs text-indigo-700">Simulasi antarmuka Sprint 3; tidak ada request penilaian AI pada Sprint 1–2.</p></div></section><section className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4"><h2 className="mb-3 text-sm font-bold text-slate-800">Daftar Evaluasi AI Kontraktor</h2><table className="w-full min-w-[700px] text-left text-xs"><thead className="border-b border-slate-200 text-[10px] text-slate-500"><tr><th className="py-3">Nama Kontraktor</th><th>Nomor Pengajuan</th><th>Kelengkapan</th><th>Status AI</th><th>Nilai AI</th><th className="text-right">Aksi</th></tr></thead><tbody className="divide-y divide-slate-200">{rows.map(([company, id, complete, status, score]) => <tr key={id}><td className="py-4 font-semibold text-slate-800">{company}</td><td className="font-medium text-blue-600">{id}</td><td className="text-emerald-600">{complete}</td><td>{status !== "Belum Dinilai" ? <span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-semibold text-emerald-700"><CheckCircle2 className="mr-1 inline h-3" />{status}</span> : <span className="text-slate-500">Belum Dinilai</span>}</td><td className="font-bold text-indigo-600">{score}</td><td className="text-right"><button type="button" disabled={Boolean(running)} onClick={() => score === "-" ? setRunning(id) : navigate("/hse/pengajuan/ai/detail")} className="rounded border border-indigo-500 px-3 py-1.5 text-[10px] font-semibold text-indigo-600 disabled:opacity-50">{running === id ? "Sedang Diproses" : score === "-" ? "Jalankan AI" : "Lihat Hasil AI"}</button></td></tr>)}</tbody></table></section>{running && <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4"><div className="w-full max-w-sm rounded-xl bg-white p-6 text-center shadow-xl"><LoaderCircle className="mx-auto h-8 w-8 animate-spin text-indigo-600" /><h3 className="mt-3 text-sm font-bold text-slate-800">Penilaian AI sedang disimulasikan</h3><p className="mt-1 text-xs text-slate-500">Status disimpan selama sesi halaman ini. API AI belum diintegrasikan.</p></div></div>}</main>; }
+import { getSubmissions } from "../../services/submissionService";
+import { getAiEvaluations, triggerAiEvaluation } from "../../services/aiService";
+
+export default function PenilaianAI() {
+  const navigate = useNavigate();
+  const [rows, setRows] = useState([]);
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [running, setRunning] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    getSubmissions({ page }).then(async ({ data, meta }) => {
+      const rows = await Promise.all(data.map(async (row) => ({ ...row,
+        evaluation: (await getAiEvaluations(row.submission_id)).evaluations.find((item) => item.type === "AI"),
+      })));
+      if (active) { setRows(rows); setLastPage(meta.total_pages ?? 1); }
+    }).catch((err) => { if (active) setError(err.response?.data?.message ?? err.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [page]);
+  async function run(id) {
+    setRunning(id); setError("");
+    try {
+      const result = await triggerAiEvaluation(id);
+      navigate(`/hse/pengajuan/ai/detail?evaluation_id=${result.evaluation_id}`);
+    } catch (err) { setError(err.response?.data?.message ?? err.message); }
+    finally { setRunning(null); }
+  }
+  return <main className="space-y-5 p-5 lg:p-8">
+    <Bread items={["Beranda", "Penilaian AI"]} />
+    <h1 className="text-lg font-bold">Penilaian AI Kontraktor</h1>
+    <p className="text-sm">Hasil AI disimpan sebagai draft untuk direview auditor. Proses dapat memerlukan beberapa menit.</p>
+    {error && <p role="alert" className="text-red-600">{error}</p>}
+    {loading ? <p>Memuat pengajuan…</p> : <section className="overflow-x-auto rounded-xl bg-white p-4">
+      <table className="w-full text-left text-sm"><thead><tr><th>Kontraktor</th><th>Pengajuan</th><th>Status</th><th>Skor AI</th><th>Aksi</th></tr></thead>
+        <tbody>{rows.map((row) => <tr key={row.submission_id} className="border-t">
+          <td className="py-4">{row.contractor_name}</td><td>{row.submission_no}</td><td>{row.evaluation?.rejected_at ? "Ditolak" : row.evaluation?.status ?? row.status}</td><td>{row.evaluation?.score ?? "—"}</td>
+          <td className="space-x-3"><button disabled={running !== null || (!row.evaluation && row.status !== "EVALUATION")} onClick={() => row.evaluation ? navigate(`/hse/pengajuan/ai/detail?evaluation_id=${row.evaluation.evaluation_id}`) : run(row.submission_id)} className="text-indigo-600 disabled:opacity-50">{running === row.submission_id ? "Memproses…" : row.evaluation ? "Lihat Hasil AI" : "Jalankan AI"}</button>
+            <button onClick={() => navigate(`/hse/pengajuan/plagiarisme?submission_id=${row.submission_id}`)} className="text-emerald-700">Plagiarisme</button></td>
+        </tr>)}</tbody></table>{!rows.length && <p>Belum ada pengajuan.</p>}
+    </section>}
+    <div className="flex gap-4"><button disabled={loading || page === 1} onClick={() => setPage(page - 1)}>Sebelumnya</button><span>{page} / {lastPage}</span><button disabled={loading || page >= lastPage} onClick={() => setPage(page + 1)}>Berikutnya</button></div>
+  </main>;
+}
