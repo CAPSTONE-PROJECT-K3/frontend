@@ -10,6 +10,7 @@ const meta = {
   "/hse/pengajuan/preview": ["Pratinjau Berkas & Analisis Kualifikasi", "Verifikasi kecocokan data administratif kontraktor dengan bantuan asisten verifikator AI"],
   "/hse/pengajuan/ai": ["Penilaian Otomatis (AI)", "Model AI untuk analisis dokumen K3LL dan scoring instan"],
   "/hse/pengajuan/manual": ["Penilaian Evaluasi Lapangan", "Formulir evaluasi mendalam K3LL untuk verifikasi kesiapan kontraktor kerja"],
+  "/hse/keputusan": ["Keputusan Akhir Kualifikasi", "Ringkasan hasil evaluasi dan keputusan kualifikasi pengajuan"],
   "/hse/pengajuan/plagiarisme": ["Hasil Deteksi Keaslian & Plagiarisme AI", "Verifikasi validitas substansi dokumen untuk menghindari indikasi duplikasi"],
   "/hse/riwayat": ["Riwayat Evaluasi CSMS", "Rekap seluruh evaluasi yang telah dilakukan oleh HS Specialist"],
   "/hse/notifikasi": ["Pusat Notifikasi & Pesan", "Kelola seluruh pembaruan sistem kualifikasi dan status verifikasi berkas"],
