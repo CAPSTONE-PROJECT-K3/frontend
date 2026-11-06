@@ -16,8 +16,12 @@ export default function SubmissionResults({ contractor = false }) {
   const findings = useApi(id ? `/submissions/${id}/findings` : null);
   const submission = useApi(id ? `/submissions/${id}` : null);
   const [choice, setChoice] = useState("QUALIFIED");
+  const [previous, setPrevious] = useState({ id, contractor, revision });
+  if (previous.id !== id || previous.contractor !== contractor || previous.revision !== revision) {
+    setPrevious({ id, contractor, revision }); setDecision(null); setEvaluations(null); setError("");
+  }
   useEffect(() => {
-    let active = true; setDecision(null); setEvaluations(null); setError("");
+    let active = true;
     if (!id) return;
     async function load() {
       try {

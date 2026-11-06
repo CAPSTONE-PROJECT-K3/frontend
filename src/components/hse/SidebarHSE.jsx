@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { Bell, ClipboardList, FileText, LayoutDashboard, LogOut, Shield, User } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 
 const navigation = [
   { to: "/hse", label: "Dasbor", icon: LayoutDashboard },

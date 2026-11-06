@@ -1,12 +1,16 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import ApiStatus, { Pagination } from "../../components/shared/ApiStatus";
 import { createSubmission } from "../../services/submissionService";
 export default function PengajuanCSMS() {
   const [searchParams] = useSearchParams();
-  const [page, setPage] = useState(1); const [search, setSearch] = useState(""); const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
-  useEffect(() => { setSearch(searchParams.get("search") ?? ""); setPage(1); }, [searchParams]);
+  const [page, setPage] = useState(1); const [search, setSearch] = useState(() => searchParams.get("search") ?? ""); const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [error, setError] = useState("");
+  const urlSearch = searchParams.get("search") ?? "";
+  const [previousSearch, setPreviousSearch] = useState(urlSearch);
+  if (previousSearch !== urlSearch) {
+    setPreviousSearch(urlSearch); setSearch(urlSearch); setPage(1);
+  }
   const submissions = useApi(`/submissions?page=${page}&search=${encodeURIComponent(search)}`);
   const jobs = useApi("/job-types"); const navigate = useNavigate();
   async function create(event) {

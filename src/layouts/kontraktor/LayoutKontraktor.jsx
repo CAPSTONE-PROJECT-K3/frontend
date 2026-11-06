@@ -1,4 +1,4 @@
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import { useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Menu, Bell } from "lucide-react";

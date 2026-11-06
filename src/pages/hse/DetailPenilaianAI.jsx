@@ -171,15 +171,18 @@ function SuccessToast({ message }) {
 }
 
 export default function DetailPenilaianAI() {
-  const navigate = useNavigate();
   const [params] = useSearchParams();
   const id = params.get("evaluation_id");
+  return <EvaluationDetails key={id} id={id} />;
+}
+
+function EvaluationDetails({ id }) {
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(id ? "" : "Pilih hasil dari halaman Penilaian AI.");
   useEffect(() => {
     let active = true;
-    setData(null); setError("");
-    if (!id) { setError("Pilih hasil dari halaman Penilaian AI."); return; }
+    if (!id) return;
     getAiEvaluation(id).then((result) => { if (active) setData(result); })
       .catch((err) => { if (active) setError(err.response?.data?.message ?? err.message); });
     return () => { active = false; };

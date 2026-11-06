@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import useApi from "../../hooks/useApi";
 import ApiStatus from "../../components/shared/ApiStatus";
 export default function DashboardHSE() {

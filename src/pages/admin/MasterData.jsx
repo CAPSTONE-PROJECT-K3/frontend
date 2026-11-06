@@ -190,25 +190,19 @@ export function ContractorMaster() {
     item: null,
   });
 
-  const load = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const [contractors, categoryList] = await Promise.all([
-        getContractors({ limit: 50 }),
-        getContractorCategories(),
-      ]);
-      setRows(contractors.data);
-      setCategories(categoryList.data);
-    } catch (err) {
-      setError(err.response?.data?.message ?? err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchData = () => Promise.all([
+      getContractors({ limit: 50 }),
+      getContractorCategories(),
+    ]).then(([contractors, categoryList]) => {
+    setRows(contractors.data);
+    setCategories(categoryList.data);
+    }).catch((err) => {
+    setError(err.response?.data?.message ?? err.message);
+    }).finally(() => setLoading(false));
 
+  const load = () => { setLoading(true); setError(""); return fetchData(); };
   useEffect(() => {
-    load();
+    fetchData();
   }, []);
 
   const save = async (event) => {
@@ -216,9 +210,8 @@ export function ContractorMaster() {
     setError("");
     const { contractor_id, isEdit, ...payload } = form;
     try {
-      isEdit
-        ? await updateContractor(contractor_id, payload)
-        : await createContractor(payload);
+      if (isEdit) await updateContractor(contractor_id, payload);
+      else await createContractor(payload);
       setNotice(
         isEdit ? "Data kontraktor diperbarui." : "Kontraktor ditambahkan."
       );
@@ -460,20 +453,14 @@ export function AuditorMaster() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const load = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const result = await getAuditors({ limit: 50 });
-      setRows(result.data);
-    } catch (err) {
-      setError(err.response?.data?.message ?? err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchData = () => getAuditors({ limit: 50 }).then((result) => {
+    setRows(result.data);
+    }).catch((err) => {
+    setError(err.response?.data?.message ?? err.message);
+    }).finally(() => setLoading(false));
+  const load = () => { setLoading(true); setError(""); return fetchData(); };
   useEffect(() => {
-    load();
+    fetchData();
   }, []);
   const save = async (event) => {
     event.preventDefault();
@@ -618,31 +605,25 @@ export function RubricMaster() {
     item: null,
   });
 
-  const load = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const [criteriaResult, templateResult, jobResult] = await Promise.all([
-        getEvaluationCriteria(),
-        getEvaluationTemplates(),
-        getJobTypes(),
-      ]);
-      setCriteria(
-        criteriaResult.data
-      );
-      setTemplates(
-        templateResult.data
-      );
-      setJobs(jobResult.data);
-    } catch (err) {
-      setError(err.response?.data?.message ?? err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchData = () => Promise.all([
+      getEvaluationCriteria(),
+      getEvaluationTemplates(),
+      getJobTypes(),
+    ]).then(([criteriaResult, templateResult, jobResult]) => {
+    setCriteria(
+      criteriaResult.data
+    );
+    setTemplates(
+      templateResult.data
+    );
+    setJobs(jobResult.data);
+    }).catch((err) => {
+    setError(err.response?.data?.message ?? err.message);
+    }).finally(() => setLoading(false));
 
+  const load = () => { setLoading(true); setError(""); return fetchData(); };
   useEffect(() => {
-    load();
+    fetchData();
   }, []);
 
   const saveCriterion = async (event) => {

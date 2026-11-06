@@ -8,15 +8,18 @@ import { getPlagiarismChecks, getPlagiarismCheck, triggerPlagiarismCheck } from 
 export default function DeteksiPlagiarisme() {
   const [params] = useSearchParams();
   const submissionId = params.get("submission_id");
+  return <PlagiarismDetails key={submissionId} submissionId={submissionId} />;
+}
+
+function PlagiarismDetails({ submissionId }) {
   const [documents, setDocuments] = useState([]);
   const [checkId, setCheckId] = useState(null);
   const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(!!submissionId);
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
     if (!submissionId) return;
-    setLoading(true);
     Promise.all([getDocumentChecklist(submissionId), getPlagiarismChecks(submissionId)])
       .then(([checklist, checks]) => {
         if (active) setDocuments(checklist.items.filter((item) => item.submission_document?.latest_version).map((item) => ({

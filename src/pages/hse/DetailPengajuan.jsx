@@ -1,5 +1,5 @@
 import { Check, FileText, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import StatusBadge from "../../components/shared/StatusBadge";
 import { getDocumentChecklist, getSubmission } from "../../services/submissionService";
@@ -9,10 +9,22 @@ import { Bread } from "./PengajuanCSMSHSE";
 function errorMessage(error) { return error.response?.data?.message || "Data pengajuan tidak dapat dimuat dari API."; }
 function statusVariant(status) { return status === "VALID" ? "success" : status === "REVISION_REQUIRED" || status === "INVALID" ? "danger" : "warning"; }
 export default function DetailPengajuan() {
-  const navigate = useNavigate(); const { state } = useLocation(); const [params] = useSearchParams(); const submissionId = params.get("submission_id") || state?.submissionId;
-  const [submission, setSubmission] = useState(null); const [items, setItems] = useState([]); const [loading, setLoading] = useState(true); const [error, setError] = useState(""); const [reviewing, setReviewing] = useState(null); const [note, setNote] = useState(""); const [status, setStatus] = useState("VALID"); const [revisionNote, setRevisionNote] = useState(""); const [saving, setSaving] = useState(false);
-  const load = async () => { if (!submissionId) { setError("Detail memerlukan submission_id dari antrean backend."); setLoading(false); return; } setLoading(true); setError(""); try { const [detail, checklist] = await Promise.all([getSubmission(submissionId), getDocumentChecklist(submissionId)]); setSubmission(detail); setItems(checklist.items); } catch (err) { setError(errorMessage(err)); } finally { setLoading(false); } };
-  useEffect(() => { load(); }, [submissionId]);
+  const { state } = useLocation(); const [params] = useSearchParams(); const submissionId = params.get("submission_id") || state?.submissionId;
+  return <SubmissionDetails key={submissionId} submissionId={submissionId} state={state} />;
+}
+
+function SubmissionDetails({ submissionId, state }) {
+  const navigate = useNavigate();
+  const [submission, setSubmission] = useState(null); const [items, setItems] = useState([]); const [loading, setLoading] = useState(!!submissionId); const [error, setError] = useState(submissionId ? "" : "Detail memerlukan submission_id dari antrean backend."); const [reviewing, setReviewing] = useState(null); const [note, setNote] = useState(""); const [status, setStatus] = useState("VALID"); const [revisionNote, setRevisionNote] = useState(""); const [saving, setSaving] = useState(false);
+  const fetchData = useCallback(() => {
+    if (!submissionId) return;
+    return Promise.all([getSubmission(submissionId), getDocumentChecklist(submissionId)])
+      .then(([detail, checklist]) => { setSubmission(detail); setItems(checklist.items); })
+      .catch((err) => setError(errorMessage(err)))
+      .finally(() => setLoading(false));
+  }, [submissionId]);
+  const load = () => { setLoading(true); setError(""); return fetchData(); };
+  useEffect(() => { fetchData(); }, [fetchData]);
   const saveReview = async (event) => { event.preventDefault(); if (!reviewing?.submission_document?.submission_document_id) return; setSaving(true); try { await reviewSubmissionDocument(reviewing.submission_document.submission_document_id, { status, reviewer_note: note }); setReviewing(null); await load(); } catch (err) { setError(errorMessage(err)); } finally { setSaving(false); } };
   const sendRevision = async () => { if (!revisionNote.trim()) { setError("Catatan revisi wajib diisi."); return; } setSaving(true); try { await requestSubmissionRevision(submissionId, revisionNote); setRevisionNote(""); await load(); } catch (err) { setError(errorMessage(err)); } finally { setSaving(false); } };
   const summary = submission?.document_summary;

@@ -1,6 +1,6 @@
 import useApi from "../../hooks/useApi";
 import ApiStatus, { Pagination } from "../../components/shared/ApiStatus";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 const breadcrumbRoutes = {
@@ -26,8 +26,12 @@ export default function PengajuanCSMSHSE() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
-  const [query, setQuery] = useState("");
-  useEffect(() => { setQuery(searchParams.get("search") ?? ""); setPage(1); }, [searchParams]);
+  const [query, setQuery] = useState(() => searchParams.get("search") ?? "");
+  const urlSearch = searchParams.get("search") ?? "";
+  const [previousSearch, setPreviousSearch] = useState(urlSearch);
+  if (previousSearch !== urlSearch) {
+    setPreviousSearch(urlSearch); setQuery(urlSearch); setPage(1);
+  }
   const result = useApi(`/submissions?page=${page}&search=${encodeURIComponent(query)}`);
   return <main className="space-y-5 p-8"><Bread items={["Beranda", "Pengajuan CSMS"]} /><h1 className="text-xl font-bold">Pengajuan yang Ditugaskan</h1><input aria-label="Cari pengajuan" className="rounded border p-2" placeholder="Cari pengajuan" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} /><ApiStatus {...result} /><section className="rounded-xl bg-white p-5"><table className="w-full text-left"><thead><tr><th>Pengajuan</th><th>Kontraktor</th><th>Status</th><th>Aksi</th></tr></thead><tbody>{(result.data ?? []).map((item) => <tr className="border-t" key={item.submission_id}><td className="py-3">{item.submission_no}</td><td>{item.contractor_name}</td><td>{item.status}</td><td><button onClick={() => navigate(`/hse/pengajuan/detail?submission_id=${item.submission_id}`)}>Tinjau</button></td></tr>)}</tbody></table>{!result.loading && !result.data?.length && <p>Belum ada pengajuan.</p>}</section><Pagination page={page} meta={result.meta} onChange={setPage} /></main>;
 }

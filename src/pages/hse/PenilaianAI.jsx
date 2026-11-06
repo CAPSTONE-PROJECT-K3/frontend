@@ -14,8 +14,6 @@ export default function PenilaianAI() {
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError("");
     getSubmissions({ page }).then(async ({ data, meta }) => {
       const rows = await Promise.all(data.map(async (row) => ({ ...row,
         evaluation: (await getAiEvaluations(row.submission_id)).evaluations.find((item) => item.type === "AI"),
@@ -46,6 +44,6 @@ export default function PenilaianAI() {
             <button onClick={() => navigate(`/hse/pengajuan/plagiarisme?submission_id=${row.submission_id}`)} className="text-emerald-700">Plagiarisme</button></td>
         </tr>)}</tbody></table>{!rows.length && <p>Belum ada pengajuan.</p>}
     </section>}
-    <div className="flex gap-4"><button disabled={loading || page === 1} onClick={() => setPage(page - 1)}>Sebelumnya</button><span>{page} / {lastPage}</span><button disabled={loading || page >= lastPage} onClick={() => setPage(page + 1)}>Berikutnya</button></div>
+    <div className="flex gap-4"><button disabled={loading || page === 1} onClick={() => { setLoading(true); setError(""); setPage(page - 1); }}>Sebelumnya</button><span>{page} / {lastPage}</span><button disabled={loading || page >= lastPage} onClick={() => { setLoading(true); setError(""); setPage(page + 1); }}>Berikutnya</button></div>
   </main>;
 }

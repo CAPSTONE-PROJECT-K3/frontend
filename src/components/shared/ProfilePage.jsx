@@ -1,7 +1,7 @@
 import { saveUser } from "../../services/session";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import { updateProfile, changePassword } from "../../services/authService";
 export default function ProfilePage() {
   const { user, setUser, logout } = useAuth();

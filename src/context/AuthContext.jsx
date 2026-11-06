@@ -1,9 +1,9 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { login as loginService, logout as logoutService, getCurrentUser } from "../services/authService";
 
 import { getToken, clearSession } from "../services/session";
 
-const AuthContext = createContext(null);
+import { AuthContext } from "./useAuth";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
@@ -19,7 +19,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    if (!token) { setLoading(false); return; }
+    if (!token) return;
     getCurrentUser().then((data) => { if (active) setUser(data); })
       .catch(() => { if (active) { setUser(null); setToken(null); clearSession(); } })
       .finally(() => { if (active) setLoading(false); });
@@ -27,7 +27,7 @@ export function AuthProvider({ children }) {
   }, [token]);
 
   useEffect(() => {
-    const expired = () => { setUser(null); setToken(null); };
+    const expired = () => { setUser(null); setToken(null); setLoading(false); };
     window.addEventListener("auth-expired", expired);
     return () => window.removeEventListener("auth-expired", expired);
   }, []);
@@ -63,6 +63,7 @@ export function AuthProvider({ children }) {
     } finally {
       setToken(null);
       setUser(null);
+      setLoading(false);
       clearSession();
     }
   };
@@ -82,12 +83,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
 }
